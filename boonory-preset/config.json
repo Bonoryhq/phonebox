@@ -1,0 +1,914 @@
+{
+  "codexBar": {
+    "providers": [
+      "claude",
+      "codex",
+      "antigravity",
+      "grok",
+      "vibe"
+    ],
+    "rotate": true,
+    "pageSize": 2,
+    "rotateInterval": 8,
+    "activeHours": {
+      "enabled": false,
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "start": "09:00",
+      "end": "18:00"
+    },
+    "codexLiveQuota": false,
+    "cliIntervalMinutes": 3,
+    "grokCliQuota": false,
+    "extraCodexHomes": []
+  },
+  "github": {},
+  "controls": {
+    "allowListening": false,
+    "listenDevice": "",
+    "allowPower": true,
+    "allowOnlineRadioLogos": false,
+    "hiddenOutputs": [],
+    "linuxLevels": false,
+    "linuxListening": false,
+    "actions": [],
+    "profiles": [],
+    "plexPlayerUrl": "http://127.0.0.1:32500"
+  },
+  "ignoredDeviceSerials": [],
+  "trustedUsbSerials": [],
+  "adbPath": "C:\\Users\\Oribon\\AppData\\Local\\PhoneBox\\platform-tools\\adb.exe",
+  "port": 8765,
+  "libreHardwareMonitorPort": 8085,
+  "nvidiaSmi": true,
+  "mediaApps": {
+    "mode": "all",
+    "apps": []
+  },
+  "kodi": {
+    "enabled": false,
+    "port": 8080
+  },
+  "sonos": {
+    "enabled": false
+  },
+  "weather": {
+    "city": "Лабинск",
+    "lat": 44.6336,
+    "lon": 40.7311,
+    "unit": "celsius",
+    "model": ""
+  },
+  "ping": {
+    "host": "1.1.1.1",
+    "adapters": []
+  },
+  "night": {
+    "enabled": true,
+    "start": "00:30",
+    "end": "07:30",
+    "brightness": 0.02,
+    "torch": "off",
+    "torchMin": 5,
+    "textColor": "warm"
+  },
+  "display": {
+    "wallpaper": {
+      "dim": 35,
+      "blur": 2,
+      "cropX": 50,
+      "cropY": 50,
+      "cropZoom": 100
+    },
+    "language": "auto",
+    "showSeconds": true,
+    "computerTimeZone": false,
+    "newYearShow": true,
+    "weekStart": "monday",
+    "sensorTemperatureUnit": "weather",
+    "networkSpeedUnit": "bytes",
+    "hour12": false,
+    "idleReturnSec": 90,
+    "vibrate": true,
+    "confirmHighRiskSecondTap": true,
+    "otherPcsAsking": false,
+    "finishVibrationPattern": "default",
+    "finishVibrationStrength": "default",
+    "finishToast": true,
+    "finishToastSec": 3,
+    "finishStyle": "banner",
+    "sessionTap": false,
+    "finishSound": false,
+    "approvalSound": false,
+    "notifySound": false,
+    "notifySpeak": false,
+    "tapSound": false,
+    "minimizeButton": false,
+    "finishTone": "rising",
+    "approvalTone": "beeps",
+    "notifyTone": "beeps",
+    "notifyWith": "both",
+    "finishSoundVolume": 70,
+    "volumeKeys": true,
+    "volumeKeysSwap": false,
+    "standby": "off",
+    "standbyGraceSec": 30,
+    "orientation": "landscape",
+    "tabletRows": true,
+    "phoneCardEdit": false,
+    "theme": "liquid-glass",
+    "themeMode": "dark",
+    "fontStyle": "system",
+    "eInk": false,
+    "eInkContrast": false,
+    "noShadows": false,
+    "thickSliders": true,
+    "widgetFill": 80,
+    "approvalTextSize": 100,
+    "toastTextSize": 100,
+    "toastSize": 100,
+    "toastBackground": "",
+    "toastTextColor": "",
+    "accent": "#3898ff",
+    "artTint": true,
+    "autoBrightness": false,
+    "nightWhenDark": false,
+    "nightWhenUnreachable": false,
+    "unreachableNightDelayMin": 5,
+    "proximityWake": true,
+    "pixelShift": false,
+    "lcdRetention": false,
+    "pixelShiftDistance": 2,
+    "controlsTop": false,
+    "controlsSide": "none",
+    "pageBar": "dots",
+    "pageBarSide": "bottom",
+    "pageAnimation": "slide",
+    "pageSwipe": "normal",
+    "ringPages": false,
+    "vibratePageWrap": true,
+    "pageEdgesCutout": false,
+    "idleDimMin": 0,
+    "pin": false,
+    "homeScreen": false,
+    "callScreen": false,
+    "keepAwake": true,
+    "openOnConnect": true,
+    "followComputerLock": true,
+    "wakeOnUnlock": false,
+    "lockPhoneWithShortcut": false,
+    "switchCountdownSec": 3,
+    "touchGraceSec": 20,
+    "minDwellSec": 15,
+    "holdMaxMin": 30,
+    "rotationEnabled": false,
+    "rotationSec": 15
+  },
+  "lan": {
+    "port": 8766,
+    "extraHosts": [],
+    "token": "QE-W7EsDUn5UJqIUWPiB4BKYo_F_s8wQfer7AeRWXeY",
+    "webhookToken": "amSDcCA04xwuQGF52v4QBHXcXX-onLHc7eHQ2qDmrCQ",
+    "browserHosts": [],
+    "enabled": true,
+    "browserPanel": false
+  },
+  "wifiAdb": {
+    "autoConnect": false
+  },
+  "usb": {
+    "reconnect": false
+  },
+  "windowsSession": {
+    "follow": false
+  },
+  "updates": {
+    "auto": true,
+    "repo": "ersinkoc/phonebox"
+  },
+  "claude": {
+    "phoneApprovals": true,
+    "timeoutSec": 90,
+    "shareConversation": false,
+    "onlyWhenAway": false,
+    "waitForPhone": false,
+    "replyOnStop": false,
+    "answerQuestions": false,
+    "typedAnswers": false,
+    "codexQuestions": false,
+    "codexTypedAnswers": false,
+    "shareSessionTitles": false,
+    "watchWsl": false,
+    "extraCredentialDirs": [],
+    "remoteHooks": false,
+    "remoteMachines": []
+  },
+  "stocks": [],
+  "stockSource": "tencent",
+  "workBuddy": {
+    "phoneApprovals": false,
+    "answerElicitations": false,
+    "sessions": false,
+    "showProgress": false,
+    "showToday": false,
+    "showUsage": false,
+    "shareSessionTitles": false,
+    "progressDetail": "off",
+    "timeoutSec": 90,
+    "onlyWhenAway": false,
+    "alwaysAllow": false,
+    "alwaysCountdownSec": 10,
+    "quickReplies": []
+  },
+  "cursor": {
+    "sessions": false,
+    "watchWsl": false,
+    "phoneApprovals": false
+  },
+  "bridge": {
+    "clipboard": false,
+    "notifications": false,
+    "copyCodes": false
+  },
+  "computerNotifications": {
+    "enabled": false,
+    "apps": [],
+    "titleOnly": false
+  },
+  "batteries": {
+    "corsair": false,
+    "sonix": false,
+    "vgn": false,
+    "linuxReceivers": false,
+    "logitech": false,
+    "steelSeries": false
+  },
+  "pi": {
+    "sessions": false,
+    "shareSessionTitles": false,
+    "phoneApprovals": false
+  },
+  "gentleShell": {
+    "sessions": false,
+    "shareSessionTitles": false,
+    "phoneApprovals": false
+  },
+  "antigravity": {
+    "sessions": false,
+    "shareSessionTitles": false,
+    "phoneApprovals": false
+  },
+  "vibe": {
+    "sessions": false,
+    "shareSessionTitles": false,
+    "phoneApprovals": false,
+    "timeoutSec": 90
+  },
+  "zcode": {
+    "sessions": false,
+    "shareSessionTitles": false
+  },
+  "minimaxCode": {
+    "sessions": false,
+    "shareSessionTitles": false
+  },
+  "commandCode": {
+    "sessions": false,
+    "shareSessionTitles": false
+  },
+  "hermes": {
+    "sessions": false,
+    "shareSessionTitles": false,
+    "office": false,
+    "shareTaskTitles": false,
+    "taskLimit": 24
+  },
+  "cline": {
+    "sessions": false,
+    "shareSessionTitles": false
+  },
+  "kiro": {
+    "sessions": false,
+    "shareSessionTitles": false,
+    "shareConversation": false
+  },
+  "copilot": {
+    "sessions": false,
+    "watchWsl": false,
+    "shareSessionTitles": false
+  },
+  "llamaSwap": {
+    "url": "",
+    "refreshSeconds": 60
+  },
+  "basalt": {
+    "url": "",
+    "refreshSeconds": 30
+  },
+  "opencode": {
+    "phoneApprovals": false,
+    "sessions": false,
+    "timeoutSec": 90,
+    "onlyWhenAway": false,
+    "alwaysCountdownSec": 10,
+    "watchWsl": false,
+    "shareSessionTitles": false,
+    "shareConversation": false,
+    "chat": false
+  },
+  "dsh": {
+    "phoneApprovals": false,
+    "timeoutSec": 90,
+    "onlyWhenAway": false,
+    "sessions": false,
+    "shareSessionTitles": false,
+    "shareConversation": false
+  },
+  "pages": [
+    {
+      "id": "home",
+      "widgets": [
+        {
+          "id": "clock",
+          "type": "clock",
+          "x": 0,
+          "y": 0,
+          "w": 4,
+          "h": 3,
+          "options": {
+            "status": true,
+            "weather": true
+          }
+        },
+        {
+          "id": "gauge-cpu",
+          "type": "gauge",
+          "x": 4,
+          "y": 0,
+          "w": 2,
+          "h": 3,
+          "options": {
+            "metric": "cpu"
+          }
+        },
+        {
+          "id": "gauge-gpu",
+          "type": "gauge",
+          "x": 6,
+          "y": 0,
+          "w": 2,
+          "h": 3,
+          "options": {
+            "metric": "gpu"
+          }
+        },
+        {
+          "id": "gauge-ram",
+          "type": "gauge",
+          "x": 8,
+          "y": 0,
+          "w": 2,
+          "h": 3,
+          "options": {
+            "metric": "ram"
+          }
+        },
+        {
+          "id": "gauge-temp",
+          "type": "gauge",
+          "x": 10,
+          "y": 0,
+          "w": 2,
+          "h": 3,
+          "options": {
+            "metric": "gputemp"
+          }
+        },
+        {
+          "id": "media",
+          "type": "media",
+          "x": 0,
+          "y": 3,
+          "w": 6,
+          "h": 3
+        },
+        {
+          "id": "meters",
+          "type": "meters",
+          "x": 6,
+          "y": 3,
+          "w": 6,
+          "h": 2
+        },
+        {
+          "id": "home-quick",
+          "type": "shortcuts",
+          "x": 6,
+          "y": 5,
+          "w": 6,
+          "h": 1,
+          "options": {
+            "columns": 6,
+            "ids": [
+              "vdd-toggle",
+              "disp-internal",
+              "disp-external",
+              "sleep",
+              "restart",
+              "shutdown"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "trackpad",
+      "widgets": [
+        {
+          "id": "trackpad-main",
+          "type": "trackpad",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 4,
+          "options": {
+            "control": true,
+            "sensitivity": 1.2,
+            "acceleration": true,
+            "scrollSpeed": 1.0,
+            "inertialScroll": true,
+            "scrollBar": "right",
+            "haptics": "light"
+          }
+        },
+        {
+          "id": "keyboard-input",
+          "type": "dictate",
+          "x": 0,
+          "y": 4,
+          "w": 8,
+          "h": 2,
+          "options": {
+            "control": true,
+            "keys": true,
+            "enter": false
+          }
+        },
+        {
+          "id": "shortcuts-side",
+          "type": "shortcuts",
+          "x": 8,
+          "y": 0,
+          "w": 4,
+          "h": 6,
+          "options": {
+            "columns": 2,
+            "ids": [
+              "telegram",
+              "chrome",
+              "yandex",
+              "yamusic",
+              "steam",
+              "discord",
+              "explorer",
+              "terminal",
+              "taskmgr",
+              "mute",
+              "lock",
+              "vdd-toggle"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "legion-display",
+      "title": "Legion Display",
+      "titleFromTemplate": false,
+      "icon": "🖥️",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "camera",
+          "type": "camera",
+          "x": 0,
+          "y": 0,
+          "w": 9,
+          "h": 6,
+          "options": {
+            "enlarge": true,
+            "camera": "70680a62e0c8",
+            "control": true,
+            "fit": "contain"
+          }
+        },
+        {
+          "id": "display-controls",
+          "type": "shortcuts",
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 6,
+          "options": {
+            "columns": 1,
+            "ids": [
+              "vdd-toggle",
+              "disp-internal",
+              "disp-extend",
+              "disp-external"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "widgets": [
+        {
+          "id": "chart-cpu",
+          "type": "chart",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {
+            "metric": "cpu"
+          }
+        },
+        {
+          "id": "chart-gpu",
+          "type": "chart",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {
+            "metric": "gpu"
+          }
+        },
+        {
+          "id": "chart-net",
+          "type": "chart",
+          "x": 0,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {
+            "metric": "net"
+          }
+        },
+        {
+          "id": "topprocs",
+          "type": "topprocs",
+          "x": 6,
+          "y": 3,
+          "w": 6,
+          "h": 3
+        }
+      ]
+    }
+  ],
+  "shortcuts": [
+    {
+      "id": "telegram",
+      "label": "Telegram",
+      "icon": "✈️",
+      "color": "#2aabee",
+      "cmd": "C:\\Users\\Oribon\\AppData\\Roaming\\Telegram Desktop\\Telegram.exe",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "chrome",
+      "label": "Chrome",
+      "icon": "🌐",
+      "color": "#3b82f6",
+      "cmd": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "yandex",
+      "label": "Яндекс",
+      "icon": "🔴",
+      "color": "#ef4444",
+      "cmd": "C:\\Users\\Oribon\\AppData\\Local\\Yandex\\YandexBrowser\\Application\\browser.exe",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "yamusic",
+      "label": "Я.Музыка",
+      "icon": "🎵",
+      "color": "#facc15",
+      "cmd": "shell:AppsFolder\\A025C540.Yandex.Music_vfvw9svesycw6!App",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "steam",
+      "label": "Steam",
+      "icon": "🎮",
+      "color": "#1d4ed8",
+      "cmd": "C:\\Program Files (x86)\\Steam\\steam.exe",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "discord",
+      "label": "Discord",
+      "icon": "💬",
+      "color": "#5865f2",
+      "cmd": "discord://",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "explorer",
+      "label": "Файлы",
+      "icon": "📁",
+      "color": "#e5b84b",
+      "cmd": "explorer.exe",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "terminal",
+      "label": "Терминал",
+      "icon": "⌨️",
+      "color": "#4b5563",
+      "cmd": "wt.exe",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "taskmgr",
+      "label": "Диспетчер",
+      "icon": "📊",
+      "color": "#22c55e",
+      "cmd": "taskmgr.exe",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "vdd-toggle",
+      "label": "Вирт. экр.",
+      "icon": "🖥️",
+      "color": "#14b8a6",
+      "cmd": "pb-vdd.vbs",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "mute",
+      "label": "Звук выкл",
+      "icon": "🔇",
+      "color": "#f59e0b",
+      "cmd": "builtin:mute",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "lock",
+      "label": "Блокировка",
+      "icon": "🔒",
+      "color": "#64748b",
+      "cmd": "builtin:lock",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "disp-internal",
+      "label": "Ноут",
+      "icon": "💻",
+      "color": "#3b82f6",
+      "cmd": "pb-internal.vbs",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "disp-extend",
+      "label": "Расширить",
+      "icon": "🧩",
+      "color": "#10b981",
+      "cmd": "pb-extend.vbs",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "disp-external",
+      "label": "Только ТВ",
+      "icon": "📺",
+      "color": "#8b5cf6",
+      "cmd": "pb-external.vbs",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "sleep",
+      "label": "Сон",
+      "icon": "🌙",
+      "color": "#6366f1",
+      "cmd": "pb-sleep.vbs",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "restart",
+      "label": "Рестарт",
+      "icon": "🔄",
+      "color": "#f97316",
+      "cmd": "pb-restart.vbs",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "shutdown",
+      "label": "Выкл.",
+      "icon": "⏻",
+      "color": "#dc2626",
+      "cmd": "pb-shutdown.vbs",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    }
+  ],
+  "rules": [],
+  "charge": {
+    "enabled": false,
+    "reminders": false,
+    "reminderAutoDismiss": false,
+    "min": 50,
+    "max": 80,
+    "method": "ha"
+  },
+  "phones": [],
+  "blockedPhoneIds": [],
+  "calendars": [],
+  "feeds": [],
+  "photos": {
+    "source": "folder",
+    "folder": "",
+    "subfolders": true,
+    "immichUrl": "",
+    "immichKey": "",
+    "immichAlbum": "",
+    "immichAlbumName": ""
+  },
+  "lyrics": {
+    "folder": "",
+    "server": ""
+  },
+  "cameras": {
+    "ffmpeg": "C:\\Users\\Oribon\\AppData\\Local\\PhoneBox\\ffmpeg\\ffmpeg-9.1-essentials_build\\bin\\ffmpeg.exe",
+    "sources": [
+      {
+        "id": "70680a62e0c8",
+        "name": "Legion",
+        "kind": "desktop",
+        "url": "",
+        "transport": "tcp",
+        "fps": 5
+      }
+    ],
+    "desktop": true,
+    "extensions": [],
+    "desktopOverWifi": true
+  },
+  "homeAssistant": {},
+  "obs": {
+    "enabled": false,
+    "url": "ws://127.0.0.1:4455"
+  },
+  "discord": {
+    "enabled": false,
+    "allowControl": false,
+    "screenShare": false,
+    "chat": false
+  },
+  "console": {
+    "profiles": [],
+    "gameMode": false
+  },
+  "steam": {
+    "enabled": false
+  },
+  "slack": {
+    "enabled": false
+  },
+  "ollama": {},
+  "zai": {},
+  "minimax": {},
+  "opencodeGo": {},
+  "kimi": {},
+  "stepfun": {},
+  "nan": {},
+  "quotaAccounts": [],
+  "mqtt": {
+    "enabled": false,
+    "port": 1883,
+    "transport": "tcp",
+    "webSocketPath": "/mqtt",
+    "tls": false,
+    "keepAliveSec": 60,
+    "cleanSession": true,
+    "willQos": 0,
+    "willRetain": false,
+    "subscriptions": [],
+    "actions": []
+  },
+  "klipper": {
+    "enabled": false,
+    "printers": []
+  },
+  "bambu": {
+    "enabled": false,
+    "printers": []
+  },
+  "octoPrint": {
+    "enabled": false,
+    "printers": []
+  },
+  "trueNas": {
+    "enabled": false,
+    "servers": []
+  },
+  "websites": {
+    "enabled": false,
+    "everySec": 60,
+    "sites": []
+  },
+  "trello": {
+    "enabled": false
+  },
+  "gitea": {
+    "enabled": false
+  },
+  "jira": {
+    "enabled": false,
+    "scoped": true
+  },
+  "linear": {
+    "enabled": false
+  },
+  "mail": {
+    "enabled": false,
+    "everySec": 120,
+    "accounts": []
+  },
+  "jellyfin": {
+    "enabled": false
+  },
+  "isp": {
+    "freebox": {
+      "enabled": false
+    }
+  },
+  "lights": {
+    "enabled": false,
+    "elgato": [],
+    "openRgb": {
+      "enabled": false,
+      "port": 6742
+    }
+  },
+  "computerTime": {
+    "enabled": false,
+    "idleMin": 5,
+    "ignore": []
+  },
+  "phoneMic": {
+    "enabled": false,
+    "source": "mic-camcorder",
+    "endpoint": "CABLE Input",
+    "latencyMs": 50,
+    "maxBufferMs": 150,
+    "gain": 1,
+    "startMuted": false,
+    "bluetooth": false
+  },
+  "translations": {},
+  "plugins": {}
+}
