@@ -98,6 +98,18 @@ body::before {
   transform-origin: var(--wp-crop, 50% 50%);
   filter: blur(calc(var(--wp-blur, 0px) / var(--wp-zoom, 1)));
   pointer-events: none;
+  will-change: transform;
+}
+@keyframes pb-kenburns {
+  0%   { transform: scale(calc(var(--wp-zoom, 1) * 1.03)) translate3d(0%, 0%, 0); }
+  50%  { transform: scale(calc(var(--wp-zoom, 1) * 1.11)) translate3d(-1.5%, -1%, 0); }
+  100% { transform: scale(calc(var(--wp-zoom, 1) * 1.03)) translate3d(0%, 0%, 0); }
+}
+body.has-wallpaper:not(.night):not(.e-ink) #wallpaper {
+  animation: pb-kenburns 28s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.has-wallpaper #wallpaper { animation: none; }
 }
 #wallpaper::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0, 0, 0, var(--wp-dim, .45)); }
 /* the ambient glow would sit under the picture: the album-art tint is not drawn while there is a wallpaper */
