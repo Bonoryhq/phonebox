@@ -70,9 +70,9 @@
   },
   "night": {
     "enabled": true,
-    "start": "00:30",
-    "end": "07:30",
-    "brightness": 0.02,
+    "start": "04:00",
+    "end": "08:00",
+    "brightness": 0.2,
     "torch": "off",
     "torchMin": 5,
     "textColor": "warm"
@@ -93,7 +93,7 @@
     "sensorTemperatureUnit": "weather",
     "networkSpeedUnit": "bytes",
     "hour12": false,
-    "idleReturnSec": 90,
+    "idleReturnSec": 300,
     "vibrate": true,
     "confirmHighRiskSecondTap": true,
     "otherPcsAsking": false,

@@ -128,7 +128,8 @@ body.has-wallpaper:not(.night):not(.e-ink) #wallpaper {
   object-fit: cover;
   display: block;
 }
-body.night #bg-video-wrap, body.e-ink #bg-video-wrap { display: none; }
+body.night #bg-video-wrap { display: block; opacity: 0.55; }
+body.e-ink #bg-video-wrap { display: none; }
 @media (prefers-reduced-motion: reduce) {
   body.has-wallpaper #wallpaper { animation: none; }
 }
