@@ -135,7 +135,7 @@
     "toastBackground": "",
     "toastTextColor": "",
     "accent": "#3898ff",
-    "artTint": true,
+    "artTint": false,
     "autoBrightness": false,
     "nightWhenDark": false,
     "nightWhenUnreachable": false,
@@ -346,12 +346,28 @@
           }
         },
         {
+          "id": "media",
+          "type": "media",
+          "x": 4,
+          "y": 0,
+          "w": 8,
+          "h": 3
+        },
+        {
+          "id": "meters",
+          "type": "meters",
+          "x": 0,
+          "y": 3,
+          "w": 4,
+          "h": 3
+        },
+        {
           "id": "gauge-cpu",
           "type": "gauge",
           "x": 4,
-          "y": 0,
+          "y": 3,
           "w": 2,
-          "h": 3,
+          "h": 2,
           "options": {
             "metric": "cpu"
           }
@@ -360,9 +376,9 @@
           "id": "gauge-gpu",
           "type": "gauge",
           "x": 6,
-          "y": 0,
+          "y": 3,
           "w": 2,
-          "h": 3,
+          "h": 2,
           "options": {
             "metric": "gpu"
           }
@@ -371,9 +387,9 @@
           "id": "gauge-ram",
           "type": "gauge",
           "x": 8,
-          "y": 0,
+          "y": 3,
           "w": 2,
-          "h": 3,
+          "h": 2,
           "options": {
             "metric": "ram"
           }
@@ -382,35 +398,19 @@
           "id": "gauge-temp",
           "type": "gauge",
           "x": 10,
-          "y": 0,
+          "y": 3,
           "w": 2,
-          "h": 3,
+          "h": 2,
           "options": {
             "metric": "gputemp"
           }
         },
         {
-          "id": "media",
-          "type": "media",
-          "x": 0,
-          "y": 3,
-          "w": 6,
-          "h": 3
-        },
-        {
-          "id": "meters",
-          "type": "meters",
-          "x": 6,
-          "y": 3,
-          "w": 6,
-          "h": 2
-        },
-        {
           "id": "home-quick",
           "type": "shortcuts",
-          "x": 6,
+          "x": 4,
           "y": 5,
-          "w": 6,
+          "w": 8,
           "h": 1,
           "options": {
             "columns": 6,
@@ -498,8 +498,8 @@
           "type": "camera",
           "x": 0,
           "y": 0,
-          "w": 9,
-          "h": 6,
+          "w": 12,
+          "h": 5,
           "options": {
             "enlarge": true,
             "camera": "70680a62e0c8",
@@ -510,12 +510,12 @@
         {
           "id": "display-controls",
           "type": "shortcuts",
-          "x": 9,
-          "y": 0,
-          "w": 3,
-          "h": 6,
+          "x": 0,
+          "y": 5,
+          "w": 12,
+          "h": 1,
           "options": {
-            "columns": 1,
+            "columns": 4,
             "ids": [
               "vdd-toggle",
               "disp-internal",
