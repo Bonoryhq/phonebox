@@ -55,15 +55,51 @@ W.dictate = {
       sendBtn.type = 'submit';
       // tapping Send leaves the focus (and the phone's keyboard) in the field, for the next line
       sendBtn.addEventListener('mousedown', (e) => e.preventDefault());
+      let lastVal = '';
+      let composing = false;
+      const syncInput = () => {
+        if (o.control !== true) { say('w.dictate.controlOff'); return; }
+        const val = field.value;
+        if (val === lastVal) return;
+        let common = 0;
+        const minLen = Math.min(lastVal.length, val.length);
+        while (common < minLen && lastVal[common] === val[common]) common++;
+        const delCount = lastVal.length - common;
+        const added = val.slice(common);
+        lastVal = val;
+        for (let i = 0; i < delCount; i++) post('key=backspace');
+        if (added.length) post(`text=${encodeURIComponent(added)}`);
+      };
+      field.addEventListener('compositionstart', () => { composing = true; });
+      field.addEventListener('compositionend', () => { composing = false; syncInput(); });
+      field.addEventListener('input', () => { if (!composing) syncInput(); });
+      field.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && field.value === '') {
+          e.preventDefault();
+          if (o.control === true) post('key=backspace');
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (o.control === true) {
+            if (composing) { composing = false; syncInput(); }
+            post('key=enter');
+            field.value = '';
+            lastVal = '';
+          }
+        }
+      });
       let sending = false; // a second tap while the text is on its way would type it twice
       form.onsubmit = async (e) => {
         e.preventDefault();
-        const text = field.value;
-        if (sending || !text.trim()) return;
+        if (sending) return;
         haptic();
         sending = true;
-        // a line changed while this one was on its way stays in the field
-        try { if (await send(text)) { if (field.value === text) field.value = ''; said.textContent = ''; } } finally { sending = false; }
+        try {
+          if (composing) { composing = false; }
+          syncInput();
+          field.value = '';
+          lastVal = '';
+          said.textContent = '';
+        } finally { sending = false; }
       };
       form.append(field, sendBtn);
       mic.type = 'button'; // in the form it would otherwise submit: a tap to dictate must not send the draft
