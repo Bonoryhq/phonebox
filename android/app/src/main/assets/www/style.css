@@ -120,7 +120,7 @@ body.has-wallpaper:not(.night):not(.e-ink) #wallpaper {
   content: "";
   position: absolute;
   top: 0; right: 0; bottom: 0; left: 0;
-  background: rgba(0, 0, 0, 0.38);
+  background: rgba(0, 0, 0, 0.30);
 }
 #bg-video {
   width: 100%;
@@ -130,13 +130,12 @@ body.has-wallpaper:not(.night):not(.e-ink) #wallpaper {
 }
 body.night #bg-video-wrap { display: block; opacity: 0.55; }
 body.e-ink #bg-video-wrap { display: none; }
-/* Improve text contrast and neutral dark-glass backing over live video wallpaper */
+/* Crisp readable text over live video wallpaper without darkening cards */
 body:not(.e-ink) {
   --muted: #eef2f7;
   --dim: #dbe3ee;
 }
 body:not(.night):not(.e-ink) .w {
-  background: rgba(10, 13, 20, 0.46);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
 }
 @media (prefers-reduced-motion: reduce) {
