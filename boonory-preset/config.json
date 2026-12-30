@@ -185,7 +185,7 @@
     "reconnect": false
   },
   "windowsSession": {
-    "follow": false
+    "follow": true
   },
   "updates": {
     "auto": true,
@@ -467,7 +467,7 @@
           "w": 4,
           "h": 6,
           "options": {
-            "columns": 2,
+            "columns": 3,
             "ids": [
               "telegram",
               "chrome",
@@ -476,11 +476,11 @@
               "steam",
               "discord",
               "explorer",
-              "terminal",
+              "joystick",
               "taskmgr",
+              "vdd-toggle",
               "mute",
-              "lock",
-              "vdd-toggle"
+              "lock"
             ]
           }
         }
@@ -515,12 +515,13 @@
           "w": 12,
           "h": 1,
           "options": {
-            "columns": 4,
+            "columns": 5,
             "ids": [
               "vdd-toggle",
               "disp-internal",
               "disp-extend",
-              "disp-external"
+              "disp-external",
+              "joystick"
             ]
           }
         }
@@ -750,6 +751,16 @@
       "icon": "⏻",
       "color": "#dc2626",
       "cmd": "pb-shutdown.vbs",
+      "toggle": false,
+      "subPageHold": false,
+      "folderKeepOpen": false
+    },
+    {
+      "id": "joystick",
+      "label": "Джойстик",
+      "icon": "🎮",
+      "color": "#8b5cf6",
+      "cmd": "builtin:joystick",
       "toggle": false,
       "subPageHold": false,
       "folderKeepOpen": false

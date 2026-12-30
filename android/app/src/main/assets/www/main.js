@@ -1726,6 +1726,20 @@ export function renderStatus(el, o = {}) {
 export async function runShortcut(btn, id, hold = false) {
   haptic();
   btn.classList.remove('ok', 'err');
+  if (id === 'joystick') {
+    try { localStorage.setItem('pb-cam-pad', '1'); } catch (_) {}
+    const idx = pages.findIndex((p) => p.id === 'legion-display' || (p.widgets || []).some((w) => w.type === 'camera'));
+    if (idx >= 0) {
+      gotoPage(idx);
+      setTimeout(() => {
+        const cam = document.querySelector('.page.on .cam, .cam');
+        if (cam) cam.click();
+      }, 320);
+    }
+    btn.classList.add('ok');
+    setTimeout(() => btn.classList.remove('ok'), 900);
+    return;
+  }
   btn.classList.add('busy');
   let ok = false;
   // hold: the agent runs the key's own long-press shortcut; the phone still sends only this key's id

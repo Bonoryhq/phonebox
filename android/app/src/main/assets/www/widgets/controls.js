@@ -2200,6 +2200,7 @@ W.trackpad = {
 
     pad.addEventListener('pointerdown', (e) => {
       e.stopPropagation(); e.preventDefault();
+      if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
       try { pad.setPointerCapture(e.pointerId); } catch (_) {}
       cancelInertia();
       const isBar = scrollBarEl && (e.target === scrollBarEl || scrollBarEl.contains(e.target));
@@ -2481,7 +2482,10 @@ W.trackpad = {
 
     pad.addEventListener('pointerup', onPointerEnd);
     pad.addEventListener('pointercancel', onPointerEnd);
-    pad.addEventListener('touchstart', (e) => { e.stopPropagation(); e.preventDefault(); }, { passive: false });
+    pad.addEventListener('touchstart', (e) => {
+      e.stopPropagation(); e.preventDefault();
+      if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
+    }, { passive: false });
     pad.addEventListener('touchmove', (e) => { e.stopPropagation(); e.preventDefault(); }, { passive: false });
     pad.addEventListener('touchend', (e) => { e.stopPropagation(); e.preventDefault(); }, { passive: false });
     pad.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); });
