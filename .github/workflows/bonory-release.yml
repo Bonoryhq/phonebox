@@ -1,5 +1,7 @@
 name: Bonory Android + Windows release
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       draft:
@@ -16,10 +18,12 @@ concurrency:
 
 jobs:
   version:
-    if: github.repository == 'Bonoryhq/phonebox' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'Bonoryhq/phonebox' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'release: v'))
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
+      version_code: ${{ steps.version.outputs.version_code }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - id: version
@@ -27,10 +31,14 @@ jobs:
           v=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' agent/PhoneBox.Agent/PhoneBox.Agent.csproj | head -n1)
           [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           grep -q "versionName = \"$v\"" android/app/build.gradle.kts
-          if git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null; then
+          code=$(sed -n 's:^[[:space:]]*versionCode = \([0-9][0-9]*\)$:\1:p' android/app/build.gradle.kts)
+          [[ "$code" =~ ^[1-9][0-9]*$ ]]
+          tags=$(git ls-remote --tags origin "refs/tags/v$v")
+          if [ -n "$tags" ]; then
             echo "::error::Release tag v$v already exists"; exit 1
           fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "version_code=$code" >> "$GITHUB_OUTPUT"
       - name: Validate release metadata
         run: python3 tools/check-release.py
 
@@ -76,6 +84,15 @@ jobs:
           actual=$(printf '%s' "$cert" | tr -d ':' | tr '[:upper:]' '[:lower:]')
           expected=$(printf '%s' "$EXPECTED" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')
           [[ "$expected" =~ ^[a-f0-9]{64}$ && "$actual" == "$expected" ]] || { echo "::error::APK certificate mismatch"; exit 1; }
+      - name: Verify the Android package and release version
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          VERSION_CODE: ${{ needs.version.outputs.version_code }}
+        run: |
+          tool=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)
+          test -x "$tool"
+          package=$("$tool" dump badging "dist/PhoneBox-$VERSION.apk" | sed -n '1p')
+          [[ "$package" == *"name='net.oxog.phonebox.deskpanel'"* && "$package" == *"versionCode='$VERSION_CODE'"* && "$package" == *"versionName='$VERSION'"* ]]
       - name: Remove key
         if: always()
         run: rm -f "$RUNNER_TEMP/phonebox.keystore"
@@ -132,7 +149,7 @@ jobs:
       - name: Create release in this fork
         env:
           GH_TOKEN: ${{ github.token }}
-          DRAFT: ${{ inputs.draft }}
+          DRAFT: ${{ github.event_name != 'workflow_dispatch' || inputs.draft }}
         run: |
           v='${{ needs.version.outputs.version }}'
           args=()
