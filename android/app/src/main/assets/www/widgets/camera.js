@@ -1,6 +1,7 @@
 import { API, BROWSER, D, PANEL_HEADERS, bridge, cfg, curPage, h, haptic, icon, loadConfig, pages, pushIsOn, t, toast, tp, tpv, transport } from '../main.js';
 import { W } from '../registry.js';
 import { trackpadLink } from './trackpad-link.js';
+import { bindLiveInput } from './live-input.js';
 import { canPlayNative, canPlayVideo, nativeScreenVideo, screenVideo } from './screen-video.js';
 
 // ---------------------------------------------------------------- camera
@@ -452,12 +453,12 @@ W.camera = {
       const field = h('textarea', 'cam-type');
       field.setAttribute('autocapitalize', 'off');
       field.setAttribute('aria-label', tp('Keyboard'));
-      let before = SEED, composing = false, jumped = false; // jumped: a shortcut, after which the cursor may be anywhere
+      let before = SEED, jumped = false; // jumped: a shortcut, after which the cursor may be anywhere
       field.value = SEED;
       // forgets the text so far: a correction would erase whatever is before the cursor now
-      const reseed = () => { field.value = SEED; before = SEED; jumped = false; };
-      const typed = () => {
-        const now = field.value;
+      let resetComposition = () => {};
+      const reseed = () => { resetComposition(); field.value = SEED; before = SEED; jumped = false; };
+      const typed = (now, composing) => {
         // compared by whole characters: an emoji is two UTF-16 units, and half of one cannot be sent
         const was = [...before], is = [...now];
         let same = 0;
@@ -468,9 +469,8 @@ W.camera = {
         before = now;
         if (jumped || (!composing && (now.length < SEED.length || now.length > 40 || now.includes('\n')))) reseed();
       };
-      field.addEventListener('input', typed);
-      field.addEventListener('compositionstart', () => { composing = true; });
-      field.addEventListener('compositionend', () => { composing = false; typed(); });
+      // Preview IME updates even when WebView delays changing the textarea until Enter/commit.
+      resetComposition = bindLiveInput(field, typed).reset;
 
       // '' closed, 'type' the key row with the phone's keyboard, 'keys' the key rows alone (the keyboard would cover half
       // the picture, and a shortcut doesn't need it)

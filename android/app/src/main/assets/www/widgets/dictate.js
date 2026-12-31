@@ -2,6 +2,7 @@ import { API, PANEL_HEADERS, bridge, curPage, h, haptic, icon, pages, t, toast }
 import { stopNotifyVoice } from '../notify-voice.js';
 import { W } from '../registry.js';
 import { dictationErrors, dictationSessions } from './dictation-session.js';
+import { bindLiveInput } from './live-input.js';
 
 // ---------------------------------------------------------------- dictation
 // Tap the microphone, speak, and the text is typed into the app in front on the PC. The phone's own speech recognizer
@@ -42,13 +43,13 @@ W.dictate = {
 
     if (keyboard) {
       box.classList.add('keys');
-      // a form, so the phone keyboard's own Enter (enterkeyhint "send") sends the field as the Send button does
+      // The system keyboard edits a live field; Enter sends the corresponding key, not the buffered text.
       const form = h('form', 'dt-form');
       const field = h('input', 'dt-field');
       field.type = 'text';
       field.maxLength = MAX_CHARS;
       field.autocomplete = 'off';
-      field.enterKeyHint = 'send';
+      field.enterKeyHint = 'enter';
       field.placeholder = t('w.dictate.field');
       field.setAttribute('aria-label', t('w.dictate.field'));
       const sendBtn = h('button', 'dt-send', t('w.dictate.send'));
@@ -56,50 +57,43 @@ W.dictate = {
       // tapping Send leaves the focus (and the phone's keyboard) in the field, for the next line
       sendBtn.addEventListener('mousedown', (e) => e.preventDefault());
       let lastVal = '';
-      let composing = false;
-      const syncInput = () => {
+      const syncInput = (val) => {
         if (o.control !== true) { say('w.dictate.controlOff'); return; }
-        const val = field.value;
         if (val === lastVal) return;
+        // Count complete Unicode characters: correcting an emoji needs one Backspace.
+        const was = [...lastVal], now = [...val];
         let common = 0;
-        const minLen = Math.min(lastVal.length, val.length);
-        while (common < minLen && lastVal[common] === val[common]) common++;
-        const delCount = lastVal.length - common;
-        const added = val.slice(common);
+        while (common < was.length && common < now.length && was[common] === now[common]) common++;
+        const added = now.slice(common).join('');
         lastVal = val;
-        for (let i = 0; i < delCount; i++) post('key=backspace');
-        if (added.length) post(`text=${encodeURIComponent(added)}`);
+        for (let i = common; i < was.length; i++) post('key=backspace');
+        // Manual text must preserve spaces and must not trigger the speech option's automatic Enter.
+        if (added.length) post(`text=${encodeURIComponent(added)}&live=true`).then((ok) => { if (ok && alive) say('w.dictate.sent'); });
       };
-      field.addEventListener('compositionstart', () => { composing = true; });
-      field.addEventListener('compositionend', () => { composing = false; syncInput(); });
-      field.addEventListener('input', () => { if (!composing) syncInput(); });
+      const ime = bindLiveInput(field, syncInput);
+      const resetInput = () => { ime.reset(); field.value = ''; lastVal = ''; };
+      const enter = () => {
+        if (o.control !== true || ime.isComposing()) return;
+        syncInput(field.value);
+        post('key=enter');
+        resetInput();
+        said.textContent = '';
+      };
       field.addEventListener('keydown', (e) => {
+        if (e.isComposing || ime.isComposing()) return; // the IME may be choosing a candidate, not submitting a line
         if (e.key === 'Backspace' && field.value === '') {
           e.preventDefault();
           if (o.control === true) post('key=backspace');
         } else if (e.key === 'Enter') {
           e.preventDefault();
-          if (o.control === true) {
-            if (composing) { composing = false; syncInput(); }
-            post('key=enter');
-            field.value = '';
-            lastVal = '';
-          }
+          enter();
         }
       });
-      let sending = false; // a second tap while the text is on its way would type it twice
-      form.onsubmit = async (e) => {
+      // Some Android keyboards submit the form instead of dispatching a keydown.
+      form.onsubmit = (e) => {
         e.preventDefault();
-        if (sending) return;
         haptic();
-        sending = true;
-        try {
-          if (composing) { composing = false; }
-          syncInput();
-          field.value = '';
-          lastVal = '';
-          said.textContent = '';
-        } finally { sending = false; }
+        enter();
       };
       form.append(field, sendBtn);
       mic.type = 'button'; // in the form it would otherwise submit: a tap to dictate must not send the draft
@@ -130,6 +124,8 @@ W.dictate = {
           // in the row's order, so "ctrl,shift" is the same combo whichever was tapped first
           const with_ = MODS.map(([m]) => m).filter((m) => held.has(m)).join(',');
           release();
+          // An explicit key can move the remote cursor; don't let the next IME correction erase old text.
+          resetInput();
           post(`key=${name}${with_ ? '&mods=' + with_ : ''}`).then((ok) => { if (ok && alive) say(''); });
         };
         return b;

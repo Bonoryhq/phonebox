@@ -12,11 +12,11 @@ public sealed class DictationTests : IDisposable
 
     public void Dispose() { try { File.Delete(_path); } catch { } }
 
-    private Dictation Make(bool control = true, bool enter = false)
+    private Dictation Make(bool control = true, bool enter = false, bool keys = false)
     {
         File.WriteAllText(_path, $$"""
             { "pages": [ { "id": "p", "title": "P", "widgets": [
-                { "id": "d", "type": "dictate", "x": 0, "y": 0, "w": 4, "h": 3, "options": { "control": {{(control ? "true" : "false")}}, "enter": {{(enter ? "true" : "false")}} } },
+                { "id": "d", "type": "dictate", "x": 0, "y": 0, "w": 4, "h": 3, "options": { "control": {{(control ? "true" : "false")}}, "enter": {{(enter ? "true" : "false")}}, "keys": {{(keys ? "true" : "false")}} } },
                 { "id": "off", "type": "dictate", "x": 4, "y": 0, "w": 4, "h": 3, "options": { "control": false } } ] } ] }
             """);
         return new Dictation(new ConfigStore(_path), NullLogger<Dictation>.Instance)
@@ -52,6 +52,30 @@ public sealed class DictationTests : IDisposable
         await Make(enter: true).TypeAsync(null, "p/d", "ship it", default);
         Assert.Equal(["ship it"], _typed);
         Assert.Equal(["enter"], _keys);
+    }
+
+    [Fact]
+    public async Task LiveKeyboardPreservesSpacesAndDoesNotAutomaticallyPressEnter()
+    {
+        var d = Make(enter: true, keys: true);
+        Assert.Equal(200, (await d.TypeAsync(null, "p/d", "a", default, live: true)).Status);
+        Assert.Equal(200, (await d.TypeAsync(null, "p/d", " ", default, live: true)).Status);
+        Assert.Equal(200, (await d.TypeAsync(null, "p/d", "b", default, live: true)).Status);
+        Assert.Equal(["a", " ", "b"], _typed);
+        Assert.Empty(_keys);
+        Assert.Equal(200, (await d.PressAsync(null, "p/d", "enter", null, default)).Status);
+        Assert.Equal(["enter"], _keys);
+    }
+
+    [Fact]
+    public async Task LiveKeyboardRequiresBothOptInsAndDoesNotSendControlCharacters()
+    {
+        Assert.Equal(403, (await Make().TypeAsync(null, "p/d", "a", default, live: true)).Status);
+        Assert.Equal(403, (await Make(control: false, keys: true).TypeAsync(null, "p/d", "a", default, live: true)).Status);
+        var d = Make(keys: true);
+        Assert.Equal(200, (await d.TypeAsync(null, "p/d", "a\nb", default, live: true)).Status);
+        Assert.Equal(["ab"], _typed);
+        Assert.Empty(_keys);
     }
 
     [Fact]

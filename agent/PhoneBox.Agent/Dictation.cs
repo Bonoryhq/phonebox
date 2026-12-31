@@ -82,11 +82,15 @@ public sealed class Dictation(ConfigStore config, ILogger<Dictation> log)
     }
 
     public async Task<(int Status, string? Error)> TypeAsync(string? deviceId, string? widget, string? text, CancellationToken ct,
-        CameraRoute route = CameraRoute.Local)
+        CameraRoute route = CameraRoute.Local, bool live = false)
     {
-        if (Typer(deviceId, widget, route) is not var (_, screen)) return Off;
+        if (Typer(deviceId, widget, route) is not { } target) return Off;
+        var (initialWidget, screen) = target;
+        // Live text on a dictation widget requires its keyboard option as well as the existing control switch.
+        if (live && !screen && initialWidget.Bool("keys") != true) return Off;
+        var raw = screen || live;
         if ((text ?? "").Length > MaxChars * 2) return (413, "the text is too long"); // the phone keeps to MaxChars
-        var line = screen ? Raw(text) : Clean(text);
+        var line = raw ? Raw(text) : Clean(text);
         if (line.Length == 0) return (400, "nothing to type");
         if (Refused() is { } refused) return refused;
 
@@ -94,13 +98,15 @@ public sealed class Dictation(ConfigStore config, ILogger<Dictation> log)
         try
         {
             // the switch can be turned off while this waited for the previous text: decide with the settings of now
-            if (Typer(deviceId, widget, route) is not var (w, nowScreen) || nowScreen != screen) return (403, "typing was turned off");
+            if (Typer(deviceId, widget, route) is not { } current || current.Screen != screen ||
+                (live && !screen && current.W.Bool("keys") != true)) return (403, "typing was turned off");
+            var w = current.W;
             // and the app in front too: an administrator window may have come to the front meanwhile
             if (Refused() is { } refusedNow) return refusedNow;
-            var enter = !screen && w.Bool("enter") == true;
+            var enter = !raw && w.Bool("enter") == true;
             ct.ThrowIfCancellationRequested();
             // a trailing space keeps the next dictation from running into this one; the screen's keyboard types key by key
-            if (!TypeText(enter || screen ? line : line + " ", ct)) return (500, "the computer refused the typing");
+            if (!TypeText(enter || raw ? line : line + " ", ct)) return (500, "the computer refused the typing");
             // a cancelled request never presses Enter: that would send or run what the caller gave up on
             ct.ThrowIfCancellationRequested();
             if (enter && !SendCombo(["enter"])) return (500, "the computer refused the Enter key");
