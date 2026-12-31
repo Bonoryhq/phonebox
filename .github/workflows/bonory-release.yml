@@ -58,14 +58,22 @@ jobs:
           KEY_ALIAS: ${{ secrets.PHONEBOX_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.PHONEBOX_KEY_PASSWORD }}
           CERT: ${{ secrets.PHONEBOX_APK_CERT_SHA256 }}
+          PINNED: 'aa361b6e5b2194f92cbc1ea6841a2ed714f7c355a60cd41ff9eec88fe5e7ebfc'
         run: |
+          set -euo pipefail
+          umask 077
           test -n "$KEYSTORE" && test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD" && test -n "$CERT" || {
             echo "::error::Configure the existing signing key and its certificate SHA-256 before building an update"; exit 1;
           }
-          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/phonebox.keystore"
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/phonebox.keystore"
+          expected=$(printf '%s' "$CERT" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')
+          actual=$(keytool -exportcert -storetype JKS -keystore "$RUNNER_TEMP/phonebox.keystore" -alias "$KEY_ALIAS" -storepass:env STORE_PASSWORD | sha256sum | cut -d ' ' -f1)
+          [[ "$expected" == "$PINNED" && "$actual" == "$PINNED" ]] || { echo "::error::Stored signing key or certificate pin does not match the permanent Bonory key"; exit 1; }
+          echo "Permanent signing key verified before the build."
       - name: Build signed GitHub APK
         working-directory: android
         env:
+          PHONEBOX_REQUIRE_RELEASE_SIGNING: 'true'
           PHONEBOX_STORE_FILE: ${{ runner.temp }}/phonebox.keystore
           PHONEBOX_STORE_PASSWORD: ${{ secrets.PHONEBOX_STORE_PASSWORD }}
           PHONEBOX_KEY_ALIAS: ${{ secrets.PHONEBOX_KEY_ALIAS }}
@@ -80,11 +88,14 @@ jobs:
           EXPECTED: ${{ secrets.PHONEBOX_APK_CERT_SHA256 }}
           PINNED: 'aa361b6e5b2194f92cbc1ea6841a2ed714f7c355a60cd41ff9eec88fe5e7ebfc'
         run: |
+          set -euo pipefail
           tool=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
-          cert=$("$tool" verify --print-certs "dist/PhoneBox-${{ needs.version.outputs.version }}.apk" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {print $2}')
-          actual=$(printf '%s' "$cert" | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          test -x "$tool"
+          apk="dist/PhoneBox-${{ needs.version.outputs.version }}.apk"
+          "$tool" verify "$apk"
           expected=$(printf '%s' "$EXPECTED" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')
-          [[ "$expected" == "$PINNED" && "$actual" == "$PINNED" ]] || { echo "::error::APK certificate mismatch"; exit 1; }
+          [[ "$expected" == "$PINNED" ]] || { echo "::error::Configured certificate pin differs from source"; exit 1; }
+          python3 tools/check-apk-signature.py "$apk" "$PINNED"
       - name: Verify the Android package and release version
         env:
           VERSION: ${{ needs.version.outputs.version }}

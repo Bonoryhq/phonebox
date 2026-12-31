@@ -35,13 +35,23 @@ android {
     }
 
     signingConfigs {
-        val storeFile = signingValue("PHONEBOX_STORE_FILE")
-        if (storeFile != null && file(storeFile).exists()) {
+        val releaseStorePath = signingValue("PHONEBOX_STORE_FILE")
+        val releaseStore = releaseStorePath?.let { project.file(it) }
+        val releasePassword = signingValue("PHONEBOX_STORE_PASSWORD")
+        val releaseAlias = signingValue("PHONEBOX_KEY_ALIAS")
+        val releaseKeyPassword = signingValue("PHONEBOX_KEY_PASSWORD")
+        val required = signingValue("PHONEBOX_REQUIRE_RELEASE_SIGNING") == "true"
+        val complete = releaseStore?.isFile == true &&
+            !releasePassword.isNullOrBlank() && !releaseAlias.isNullOrBlank() && !releaseKeyPassword.isNullOrBlank()
+        check(!required || complete) {
+            "Bonory release signing is required: configure the permanent key and all signing values."
+        }
+        if (complete) {
             create("release") {
-                this.storeFile = file(storeFile)
-                storePassword = signingValue("PHONEBOX_STORE_PASSWORD")
-                keyAlias = signingValue("PHONEBOX_KEY_ALIAS")
-                keyPassword = signingValue("PHONEBOX_KEY_PASSWORD")
+                this.storeFile = releaseStore
+                storePassword = releasePassword
+                keyAlias = releaseAlias
+                keyPassword = releaseKeyPassword
             }
         }
     }
