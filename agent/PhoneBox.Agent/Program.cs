@@ -2476,13 +2476,26 @@ app.MapPost("/api/media/{action}", async (string action, long? ms, MediaMonitor 
 });
 
 // Now Playing swipes between the players that have a media session (Windows)
-app.MapPost("/api/media/select", async (int? step, MediaMonitor media, ControlDeck deck, ConfigStore cfg) =>
+app.MapPost("/api/media/select", async (int? step, string? shortcut, MediaMonitor media, ControlDeck deck, ConfigStore cfg) =>
 {
-    // the same opt-in as the volume row: only while an enabled Now Playing widget allows controlling the player
-    if (!ControlDeck.MediaVolumeAllowed(cfg.Get())) return Results.NotFound();
-    var ok = await media.Select(step ?? 1);
+    var config = cfg.Get();
+    string? target = null;
+    if (shortcut is not null)
+    {
+        // Only a shortcut explicitly assigned to an enabled PC-capable media widget; the phone never passes an app ID.
+        if (!OperatingSystem.IsWindows() || !config.Widgets(enabledPagesOnly: true).Any(w =>
+            w.Type == "media" && w.Str("source") != "phone" && w.Strings("launchIds").Contains(shortcut))) return Results.NotFound();
+        var key = config.Shortcuts.FirstOrDefault(s => s.Id == shortcut);
+        target = key is null ? null : MediaAppName.LauncherTarget(key);
+        if (target is null) return Results.NotFound();
+    }
+    else if (!ControlDeck.MediaVolumeAllowed(config)) return Results.NotFound();
+    var ok = await media.Select(step ?? 1, target);
     if (ok) StateSignal.Poke();
-    return ok ? Results.Json(new { ok = true, media = deck.EffectiveMedia(media.Snapshot()) }) : Results.BadRequest();
+    var shown = deck.EffectiveMedia(media.Snapshot());
+    // A competing effective source (such as an active radio) must not be reported as this app's session.
+    if (target is not null && !string.Equals(shown?.SourceId, target, StringComparison.OrdinalIgnoreCase)) ok = false;
+    return ok ? Results.Json(new { ok = true, media = shown }) : Results.BadRequest();
 });
 
 // Now Playing's volume row: the playing app's own volume in the mixer (Chrome for a YouTube video, Spotify for

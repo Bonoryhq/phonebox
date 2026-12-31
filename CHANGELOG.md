@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.10 — 2026-12-31
+
+- Bonory: launch configured Windows media apps from Now playing and select their own media session; the Legion preset includes Yandex Music.
+- Bonory: compact home power controls with Wake-on-LAN, hold-to-sleep and hold-to-shutdown.
+- Bonory: use the fork's own GitHub releases for updates. Release builds require the existing Android signing key and checksums.
+
 ## 0.13.9 — 2026-12-29
 
 - **Theme: Tiles** ([#2758](https://github.com/ersinkoc/phonebox/issues/2758), [#2779](https://github.com/ersinkoc/phonebox/pull/2779), [#2786](https://github.com/ersinkoc/phonebox/pull/2786), thanks @sammyyakk): Settings › Display › Theme. Flat tiles whose colours all come from your accent colour, with text that stays readable whatever you pick. **Light or dark** below it can follow the phone or the sun. A key's icon wears the key's colour, a key that is on is filled with the accent, and one with a long press fills up while you hold it. Please tell us what you think of it.

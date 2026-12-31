@@ -1,0 +1,140 @@
+name: Bonory Android + Windows release
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Create a draft first (publish when the signed APK and agent are verified)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bonory-release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.repository == 'Bonoryhq/phonebox' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - id: version
+        run: |
+          v=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' agent/PhoneBox.Agent/PhoneBox.Agent.csproj | head -n1)
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          grep -q "versionName = \"$v\"" android/app/build.gradle.kts
+          if git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null; then
+            echo "::error::Release tag v$v already exists"; exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Validate release metadata
+        run: python3 tools/check-release.py
+
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Existing APK signing key (never generate a replacement)
+        env:
+          KEYSTORE: ${{ secrets.PHONEBOX_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.PHONEBOX_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PHONEBOX_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.PHONEBOX_KEY_PASSWORD }}
+          CERT: ${{ secrets.PHONEBOX_APK_CERT_SHA256 }}
+        run: |
+          test -n "$KEYSTORE" && test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD" && test -n "$CERT" || {
+            echo "::error::Configure the existing signing key and its certificate SHA-256 before building an update"; exit 1;
+          }
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/phonebox.keystore"
+      - name: Build signed GitHub APK
+        working-directory: android
+        env:
+          PHONEBOX_STORE_FILE: ${{ runner.temp }}/phonebox.keystore
+          PHONEBOX_STORE_PASSWORD: ${{ secrets.PHONEBOX_STORE_PASSWORD }}
+          PHONEBOX_KEY_ALIAS: ${{ secrets.PHONEBOX_KEY_ALIAS }}
+          PHONEBOX_KEY_PASSWORD: ${{ secrets.PHONEBOX_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleGithubRelease --no-daemon --console=plain
+          mkdir -p ../dist
+          cp app/build/outputs/apk/github/release/app-github-release.apk "../dist/PhoneBox-${{ needs.version.outputs.version }}.apk"
+      - name: Verify the release signature matches the installed app
+        env:
+          EXPECTED: ${{ secrets.PHONEBOX_APK_CERT_SHA256 }}
+        run: |
+          tool=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          cert=$("$tool" verify --print-certs "dist/PhoneBox-${{ needs.version.outputs.version }}.apk" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {print $2}')
+          actual=$(printf '%s' "$cert" | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          expected=$(printf '%s' "$EXPECTED" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')
+          [[ "$expected" =~ ^[a-f0-9]{64}$ && "$actual" == "$expected" ]] || { echo "::error::APK certificate mismatch"; exit 1; }
+      - name: Remove key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/phonebox.keystore"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: bonory-apk
+          path: dist/
+          if-no-files-found: error
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 10.0.x
+      - name: Tests
+        run: dotnet test agent/PhoneBox.Agent.Tests --nologo
+      - name: Publish for Legion
+        run: dotnet publish agent/PhoneBox.Agent -c Release -f net10.0-windows10.0.19041.0 -r win-x64 --self-contained true -p:PublishSingleFile=true -o out --nologo
+      - name: Smoke test
+        run: python tools/smoke-agent.py out/PhoneBoxAgent.exe --version '${{ needs.version.outputs.version }}'
+      - name: Zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path out/* -DestinationPath "dist/PhoneBoxAgent-${{ needs.version.outputs.version }}-win-x64.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: bonory-agent
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: [version, android, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: dist
+          pattern: bonory-*
+          merge-multiple: true
+      - name: Checksums for the existing updater
+        working-directory: dist
+        run: |
+          v='${{ needs.version.outputs.version }}'
+          test -f "PhoneBox-$v.apk"
+          test -f "PhoneBoxAgent-$v-win-x64.zip"
+          sha256sum "PhoneBox-$v.apk" "PhoneBoxAgent-$v-win-x64.zip" > "SHA256SUMS-$v.txt"
+      - name: Create release in this fork
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ inputs.draft }}
+        run: |
+          v='${{ needs.version.outputs.version }}'
+          args=()
+          if [ "$DRAFT" == "true" ]; then args+=(--draft); else args+=(--latest); fi
+          gh release create "v$v" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PhoneBox Bonory $v" --notes "Bonory Android and Windows agent. See CHANGELOG.md; update the Home layout using the Bonory preset." "${args[@]}"

@@ -117,7 +117,7 @@ public sealed class MediaMonitor(ILogger<MediaMonitor> log, ConfigStore? config 
     }
 
     /// <summary>Shows the next (step 1) or previous (step -1) player that has a media session, in Windows' order.</summary>
-    public async Task<bool> Select(int step)
+    public async Task<bool> Select(int step, string? appId = null)
     {
         if (_mgr is null) return false;
         string target;
@@ -125,11 +125,20 @@ public sealed class MediaMonitor(ILogger<MediaMonitor> log, ConfigStore? config 
         lock (_selectGate)
         {
             var all = Counted(); // a swipe steps over the apps that don't count
-            if (all.Count < 2) return false;
-            var now = Shown();
-            var i = Math.Max(0, all.FindIndex(x => x.SourceAppUserModelId == now?.SourceAppUserModelId));
+            if (appId is not null)
+            {
+                var app = all.FirstOrDefault(x => string.Equals(x.SourceAppUserModelId, appId, StringComparison.OrdinalIgnoreCase));
+                if (app is null) return false;
+                target = app.SourceAppUserModelId;
+            }
+            else
+            {
+                if (all.Count < 2) return false;
+                var now = Shown();
+                var i = Math.Max(0, all.FindIndex(x => x.SourceAppUserModelId == now?.SourceAppUserModelId));
+                target = all[((i + Math.Sign(step == 0 ? 1 : step)) % all.Count + all.Count) % all.Count].SourceAppUserModelId;
+            }
             previous = _selected;
-            target = all[((i + Math.Sign(step == 0 ? 1 : step)) % all.Count + all.Count) % all.Count].SourceAppUserModelId;
             _selected = target;
         }
         Interlocked.Increment(ref _revision);

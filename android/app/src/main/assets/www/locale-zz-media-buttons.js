@@ -1,6 +1,6 @@
 // Now playing: Button size (#1826).
 window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData || {}, {
-  "en": {"catalog": {"Button size": "Button size", "Large": "Large", "Extra large": "Extra large", "No buttons": "No buttons"}},
+  "en": {"catalog": {"Media apps":"Media apps","Launching…":"Launching…","App launch requested; no media session yet. Choose a track on the computer.":"App launch requested; no media session yet. Choose a track on the computer.","Could not launch the media app":"Could not launch the media app","Media app shortcuts (Windows AppsFolder)":"Media app shortcuts (Windows AppsFolder)","Compact icons with Wake":"Compact icons with Wake", "Button size": "Button size", "Large": "Large", "Extra large": "Extra large", "No buttons": "No buttons"}},
   "tr": {"catalog": {"Button size": "Düğme boyutu", "Large": "Büyük", "Extra large": "Çok büyük", "No buttons": "Düğme yok"}},
   "de": {"catalog": {"Button size": "Größe der Tasten", "Large": "Groß", "Extra large": "Sehr groß", "No buttons": "Keine Tasten"}},
   "fr": {"catalog": {"Button size": "Taille des boutons", "Large": "Grande", "Extra large": "Très grande", "No buttons": "Aucun bouton"}},
@@ -11,7 +11,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
   "ro": {"catalog": {"Button size": "Mărimea butoanelor", "Large": "Mare", "Extra large": "Foarte mare", "No buttons": "Fără butoane"}},
   "nl": {"catalog": {"Button size": "Grootte van de knoppen", "Large": "Groot", "Extra large": "Extra groot", "No buttons": "Geen knoppen"}},
   "pl": {"catalog": {"Button size": "Rozmiar przycisków", "Large": "Duży", "Extra large": "Bardzo duży", "No buttons": "Bez przycisków"}},
-  "ru": {"catalog": {"Button size": "Размер кнопок", "Large": "Большой", "Extra large": "Очень большой", "No buttons": "Без кнопок"}},
+  "ru": {"catalog": {"Media apps":"Приложения","Launching…":"Запуск…","App launch requested; no media session yet. Choose a track on the computer.":"Запуск запрошен, но медиасессии ещё нет. Выберите трек на компьютере.","Could not launch the media app":"Не удалось запустить медиаприложение","Media app shortcuts (Windows AppsFolder)":"Ярлыки медиаприложений (Windows AppsFolder)","Compact icons with Wake":"Компактные значки с пробуждением", "Button size": "Размер кнопок", "Large": "Большой", "Extra large": "Очень большой", "No buttons": "Без кнопок"}},
   "el": {"catalog": {"Button size": "Μέγεθος κουμπιών", "Large": "Μεγάλο", "Extra large": "Πολύ μεγάλο", "No buttons": "Χωρίς κουμπιά"}},
   "vi": {"catalog": {"Button size": "Cỡ nút", "Large": "Lớn", "Extra large": "Rất lớn", "No buttons": "Không có nút"}},
   "zh": {"catalog": {"Button size": "按钮大小", "Large": "大", "Extra large": "特大", "No buttons": "不显示按钮"}},

@@ -427,6 +427,7 @@ W.media = {
     const usePhoneVolume = (sw = resolved(), m = sw.media) => onPhoneSide(sw, m) || isSilencingSpeakers();
     const mediaBtns = [...box.querySelectorAll('[data-media]')];
     mediaBtns.forEach((btn) => btn.addEventListener('click', async () => {
+      if (launchBusy) return;
       haptic();
       const action = btn.dataset.media;
       const sw = resolved(), m = sw.media;
@@ -452,6 +453,62 @@ W.media = {
         endPlayHold(hold);
       }
     }));
+    // Launch only shortcuts selected in this widget's settings. Commands and app IDs stay on the agent.
+    const launchIds = Array.isArray(o.launchIds) ? o.launchIds : [];
+    let launchBusy = false, mediaDestroyed = false;
+    const launchPicker = h('select', 'm-launch-picker');
+    launchPicker.setAttribute('aria-label', tp('Media apps'));
+    launchPicker.title = tp('Media apps');
+    let launchSignature = '';
+    const refreshLauncher = () => {
+      const shortcuts = (cfg.shortcuts || []).filter(s => launchIds.includes(s.id) && !s.folder && !s.toggle && !s.cycle);
+      const signature = JSON.stringify(shortcuts.map(s => [s.id, s.label]));
+      if (signature !== launchSignature) {
+        launchSignature = signature;
+        const placeholder = h('option', '', tp('Media apps')); placeholder.value = '';
+        launchPicker.replaceChildren(placeholder, ...shortcuts.map(s => {
+          const item = h('option', '', s.label || s.id); item.value = s.id; return item;
+        }));
+      }
+      if (launchPicker.options.length) launchPicker.options[0].textContent = launchBusy ? tp('Launching…') : tp('Media apps');
+      launchPicker.hidden = source === 'phone' || shortcuts.length === 0;
+      launchPicker.disabled = launchBusy || online === false || PREVIEW;
+    };
+    q('.m-head-actions').prepend(launchPicker);
+    refreshLauncher();
+    launchPicker.addEventListener('change', async () => {
+      const id = launchPicker.value;
+      launchPicker.value = '';
+      if (!id || launchBusy || online === false || PREVIEW ||
+          !launchIds.includes(id) || !(cfg.shortcuts || []).some(s => s.id === id && !s.folder && !s.toggle && !s.cycle)) return;
+      launchBusy = true; refreshLauncher(); haptic();
+      // Never send a play/pause to whatever happened to be selected before the application started.
+      mediaBtns.forEach(b => b.disabled = true);
+      try {
+        await api('/run/' + encodeURIComponent(id), 'POST', 5000);
+        if (mediaDestroyed) return;
+        if (source !== 'pc') setMediaChoice('mac', widgetKey);
+        // Windows exposes the new session asynchronously, sometimes only once a track is chosen. The agent
+        // selects exactly the configured app (not the next arbitrary playing session).
+        let linked = false;
+        for (let attempt = 0; attempt < 12 && !mediaDestroyed; attempt++) {
+          try {
+            const result = await api('/media/select?shortcut=' + encodeURIComponent(id), 'POST', 2500);
+            if (result?.ok && result.media) {
+              if (!mediaDestroyed) { setMediaState(result.media); invalidateDeckState(); emit('state'); }
+              linked = true; break;
+            }
+          } catch (error) { if (error?.status !== 400) break; }
+          if (attempt < 11 && !mediaDestroyed) await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+        if (!linked && !mediaDestroyed) toast(tp('App launch requested; no media session yet. Choose a track on the computer.'), 'warn', '', 6);
+      } catch (_) {
+        if (!mediaDestroyed) toast(tp('Could not launch the media app'), 'err');
+      } finally {
+        launchBusy = false;
+        if (!mediaDestroyed) { refreshLauncher(); emit('state'); }
+      }
+    });
     // Several players on the computer (Chrome and Spotify, ...): swipe the cover and title sideways, or tap the "1 / 2"
     // next to the app name, to show the next one. The swipe stays on the widget: it does not turn the page.
     const top = q('.m-top'), appRow = q('.m-app');
@@ -471,7 +528,7 @@ W.media = {
     let switching = false;
     const selectPlayer = async (step) => {
       const m = current();
-      if (switching || !perApp || !m || m.phone || !(m.players > 1)) { setTop(0, 1, 220); return; }
+      if (launchBusy || switching || !perApp || !m || m.phone || !(m.players > 1)) { setTop(0, 1, 220); return; }
       switching = true;
       haptic();
       const w = Math.max(120, top.getBoundingClientRect().width);
@@ -738,7 +795,7 @@ W.media = {
     // refresh leave the bar alone (see update()).
     const bar = q('.bar'), tip = q('.scrub-tip');
     let scrub = null, seekTimer = 0, ariaSec = -1; // scrub: { id, ms, key } while held
-    const canScrub = (m = current()) => !!(m && m.durMs > 0 && m.canSeek);
+    const canScrub = (m = current()) => !launchBusy && !!(m && m.durMs > 0 && m.canSeek);
     // which song a held bar belongs to: a different one underneath (next track) cancels the scrub instead of seeking it
     const trackKey = (m = current()) => (m ? [m.phone ? 'phone' : 'computer', m.app, m.title, m.durMs].join('\n') : ''); // the source too: a pending seek must not follow a switch to the other one
     const paintAria = (ms) => {
@@ -922,6 +979,7 @@ W.media = {
           return;
         }
         askWhile(!!m && m.playing === true && !m.idle && (!!m.phone || online !== false));
+        refreshLauncher();
         if (kind === 'state') stateGen++;
         if (listenParts) deckState().then((data) => listenParts.render(data)).catch(() => {});
         if (lyricEl) { fetchLyrics(m); paintLyric(m); }
@@ -937,7 +995,7 @@ W.media = {
           if (!volDragging) { vol.value = a.volume; paintVol(a.volume); }
         } else q('.vol-val').textContent = 'n/a';
         box.classList.toggle('idle', !m || !!m.idle);
-        for (const b of mediaBtns) b.disabled = m?.readOnly === true; // shown only (Kodi): the agent takes no command for it
+        for (const b of mediaBtns) b.disabled = launchBusy || m?.readOnly === true; // shown only (Kodi): the agent takes no command for it
         // a player that gives no length (Firefox's own MPRIS player on Linux, #932): an empty bar and no times, not a
         // "0:00 / 0:00" that reads as the start of the video; a radio stream keeps its LIVE
         box.classList.toggle('no-length', !!m && !(m.durMs > 0) && m.app !== 'Internet Radio');
@@ -1005,7 +1063,7 @@ W.media = {
           else { img.classList.remove('on'); setArtColor(null); }
         }
       },
-      destroy() { inView?.disconnect(); roomWatch?.disconnect(); clearTimeout(letGo); artKey = ''; showTitle.stop(); releaseArt(img); dropBar(); dropVol(); endScrub(false); cancelVolumeDrag(); cancelPlayerDrag(false); listenParts?.destroy(); lyricFetcher?.invalidate(); },
+      destroy() { mediaDestroyed = true; inView?.disconnect(); roomWatch?.disconnect(); clearTimeout(letGo); artKey = ''; showTitle.stop(); releaseArt(img); dropBar(); dropVol(); endScrub(false); cancelVolumeDrag(); cancelPlayerDrag(false); listenParts?.destroy(); lyricFetcher?.invalidate(); },
     };
   },
 };

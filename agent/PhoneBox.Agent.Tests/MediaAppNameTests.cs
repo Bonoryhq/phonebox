@@ -28,6 +28,15 @@ public sealed class MediaAppNameTests
     public void KnownPlayersGetTheirNameAndOthersTheirId(string id, string expected)
         => Assert.Equal(expected, MediaAppName.Friendly(id));
 
+    [Theory]
+    [InlineData(@"shell:AppsFolder\A025C540.Yandex.Music_vfvw9svesycw6!App", "A025C540.Yandex.Music_vfvw9svesycw6!App")]
+    [InlineData(@"SHELL:APPSFOLDER\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify", "SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify")]
+    [InlineData(@"shell:AppsFolder\a!App & other", null)]
+    [InlineData("builtin:keys", null)]
+    [InlineData("https://music.example", null)]
+    public void LauncherAcceptsOnlyAnAppsFolderIdentity(string cmd, string? expected)
+        => Assert.Equal(expected, MediaAppName.LauncherTarget(new Shortcut { Cmd = cmd }));
+
     [Fact] // #2763
     public void ANameSavedBeforeThePlayerGotAFriendlyOneStillCounts()
     {
