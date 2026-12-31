@@ -4,7 +4,7 @@
 
 - Bonory: launch configured Windows media apps from Now playing and select their own media session; the Legion preset includes Yandex Music.
 - Bonory: compact home power controls with Wake-on-LAN, hold-to-sleep and hold-to-shutdown.
-- Bonory: use the fork's own GitHub releases for updates. Release builds require the existing Android signing key and checksums. The numeric version and Android version code are newer than upstream 0.13.11 (96).
+- Bonory: use the fork's own GitHub releases for updates. Release builds require the permanent Bonory Android signing key and checksums. A one-time migration is required from an APK signed by a different key. The numeric version and Android version code are newer than upstream 0.13.11 (96).
 
 ## 0.13.9 — 2026-12-29
 
