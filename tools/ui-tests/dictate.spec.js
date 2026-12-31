@@ -92,57 +92,71 @@ test('dictation in a browser or an older app says to update', async ({ page }) =
   await expect(page.locator('.dc-note')).toHaveText('Update the PhoneBox app to dictate');
 });
 
-test('the text field types what was written and the key row presses its keys, in order', async ({ page }) => {
+test('the live field types, corrects and presses Enter in order before submission', async ({ page }) => {
   const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
   await layout(page, { control: true, keys: true });
-  await page.locator('.dt-field').fill('git status');
-  await page.locator('.dt-field').press('Enter'); // the phone keyboard's own Send
-  await expect(page.locator('.dc-note')).toHaveText('Typed on the computer');
-  await expect(page.locator('.dt-field')).toHaveValue('');
-  // a modifier holds for the next key only, and goes out in the row's order whichever was tapped first
+  const field = page.locator('.dt-field');
+  await field.fill('a');
+  await expect.poll(() => page.evaluate(() => window.__posts.map(([url]) => url))).toEqual([
+    '/dictate?widget=test%2Fdc&text=a&live=true',
+  ]);
+  await field.fill('ab');
+  await field.fill('a'); // delete b
+  await field.press('Enter');
+  await expect(field).toHaveValue('');
   await page.locator('.dt-key.mod', { hasText: 'Shift' }).click();
   await page.locator('.dt-key.mod', { hasText: 'Ctrl' }).click();
-  await expect(page.locator('.dt-key.mod.on')).toHaveCount(2);
   await page.getByRole('button', { name: 'Left arrow' }).click();
   await expect(page.locator('.dt-key.mod.on')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Backspace' }).click();
-  await page.locator('.dt-field').fill('done');
-  await page.locator('.dt-send').click();
   await expect.poll(() => page.evaluate(() => window.__posts.map(([url]) => url))).toEqual([
-    '/dictate?widget=test%2Fdc&text=git%20status',
-    '/dictate?widget=test%2Fdc&key=left&mods=ctrl,shift',
+    '/dictate?widget=test%2Fdc&text=a&live=true',
+    '/dictate?widget=test%2Fdc&text=b&live=true',
     '/dictate?widget=test%2Fdc&key=backspace',
-    '/dictate?widget=test%2Fdc&text=done',
+    '/dictate?widget=test%2Fdc&key=enter',
+    '/dictate?widget=test%2Fdc&key=left&mods=ctrl,shift',
   ]);
   expect(errors).toEqual([]);
 });
 
-test('tapping the microphone next to a draft listens and does not send the draft', async ({ page }) => {
+test('dictation keyboard also mirrors the composing IME before Enter without double typing', async ({ page }) => {
   await layout(page, { control: true, keys: true });
-  await page.evaluate(() => { window.__hold = true; }); // keeps listening, so nothing is heard and sent
+  const field = page.locator('.dt-field');
+  await field.evaluate((f) => {
+    f.setSelectionRange(0, 0);
+    f.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    f.dispatchEvent(new CompositionEvent('compositionupdate', { data: 'a', bubbles: true }));
+  });
+  await expect.poll(() => page.evaluate(() => window.__posts.map(([url]) => url))).toEqual([
+    '/dictate?widget=test%2Fdc&text=a&live=true',
+  ]);
+  await field.evaluate((f) => {
+    f.value = 'ab';
+    f.dispatchEvent(new CompositionEvent('compositionupdate', { data: 'ab', bubbles: true }));
+    f.dispatchEvent(new InputEvent('input', { inputType: 'insertCompositionText', data: 'ab', isComposing: true, bubbles: true }));
+    f.dispatchEvent(new CompositionEvent('compositionend', { data: 'ab', bubbles: true }));
+    f.dispatchEvent(new InputEvent('input', { inputType: 'insertText', data: 'ab', bubbles: true }));
+  });
+  await field.press('Enter');
+  await expect.poll(() => page.evaluate(() => window.__posts.map(([url]) => url))).toEqual([
+    '/dictate?widget=test%2Fdc&text=a&live=true',
+    '/dictate?widget=test%2Fdc&text=b&live=true',
+    '/dictate?widget=test%2Fdc&key=enter',
+  ]);
+});
+
+test('tapping the microphone next to a live field listens without retyping the text', async ({ page }) => {
+  await layout(page, { control: true, keys: true });
+  await page.evaluate(() => { window.__hold = true; });
   await page.locator('.dt-field').fill('draft');
+  await expect.poll(() => page.evaluate(() => window.__posts.map(([url]) => url))).toEqual([
+    '/dictate?widget=test%2Fdc&text=draft&live=true',
+  ]);
   await page.locator('.dc-mic').click();
   await expect(page.locator('.dc-mic')).toHaveClass(/on/);
   await expect(page.locator('.dt-field')).toHaveValue('draft');
-  expect(await page.evaluate(() => window.__posts)).toEqual([]);
-});
-
-test('a line changed while the one before was on its way stays in the field', async ({ page }) => {
-  await layout(page, { control: true, keys: true });
-  await page.evaluate(() => {
-    const sent = window.fetch; // the agent answers the text only when the test lets it
-    window.__held = 0;
-    window.__answer = new Promise((r) => { window.__release = r; });
-    window.fetch = (url, init) => { window.__held++; return window.__answer.then(() => sent(url, init)); };
-  });
-  await page.locator('.dt-field').fill('first');
-  await page.locator('.dt-field').press('Enter');
-  await expect.poll(() => page.evaluate(() => window.__held)).toBe(1); // "first" is on its way
-  await page.locator('.dt-field').fill('second');
-  await page.evaluate(() => window.__release());
-  await expect(page.locator('.dc-note')).toHaveText('Typed on the computer');
-  await expect(page.locator('.dt-field')).toHaveValue('second');
-  expect(await page.evaluate(() => window.__posts.map(([url]) => url))).toEqual(['/dictate?widget=test%2Fdc&text=first']);
+  expect(await page.evaluate(() => window.__posts.map(([url]) => url))).toEqual([
+    '/dictate?widget=test%2Fdc&text=draft&live=true',
+  ]);
 });
 
 test('the text field and keys stay on the phone without the switch', async ({ page }) => {

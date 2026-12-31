@@ -226,6 +226,35 @@ async function answerTyping(page, fails) {
   await page.evaluate(() => new Promise((done) => setTimeout(done, 50)));
 }
 
+test('Live keyboard mirrors IME previews, deletion, commit and Enter separately', async ({ page }) => {
+  const view = await control(page);
+  await view.getByRole('button', { name: 'Keyboard' }).click();
+  const field = view.locator('textarea.cam-type');
+  await field.evaluate((f) => {
+    f.setSelectionRange(f.value.length, f.value.length);
+    f.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    f.dispatchEvent(new CompositionEvent('compositionupdate', { data: 'п', bubbles: true }));
+  });
+  // This IME has not yet written the provisional text into the textarea.
+  await expect.poll(() => page.evaluate(() => window.__typed)).toEqual(['text=п']);
+  await field.evaluate((f) => {
+    f.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertCompositionText', data: 'пр', isComposing: true, bubbles: true }));
+    f.value = '  пр';
+    f.dispatchEvent(new InputEvent('input', { inputType: 'insertCompositionText', data: 'пр', isComposing: true, bubbles: true }));
+  });
+  await expect.poll(() => page.evaluate(() => window.__typed)).toEqual(['text=п', 'text=р']);
+  await field.evaluate((f) => {
+    f.dispatchEvent(new CompositionEvent('compositionupdate', { data: 'п', bubbles: true }));
+    f.value = '  п';
+    f.dispatchEvent(new InputEvent('input', { inputType: 'insertCompositionText', data: 'п', isComposing: true, bubbles: true }));
+    f.dispatchEvent(new CompositionEvent('compositionend', { data: 'п', bubbles: true }));
+    f.dispatchEvent(new InputEvent('input', { inputType: 'insertText', data: 'п', bubbles: true }));
+  });
+  await expect.poll(() => page.evaluate(() => window.__typed)).toEqual(['text=п', 'text=р', 'key=backspace']);
+  await keyboard(view, '  п\n');
+  await expect.poll(() => page.evaluate(() => window.__typed)).toEqual(['text=п', 'text=р', 'key=backspace', 'key=enter']);
+});
+
 test('a keyboard swapping one emoji for another sends one backspace and the new emoji', async ({ page }) => {
   const view = await control(page);
   await view.getByRole('button', { name: 'Keyboard' }).click();
