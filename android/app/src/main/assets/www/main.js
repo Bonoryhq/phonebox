@@ -6717,7 +6717,7 @@ const WAKE_COOLDOWN_MS = 10_000, WAKE_WINDOW_MS = 180_000;
 let wakeAt = 0, wakeTicker = 0, canWakeAt = 0, canWakeNow = false;
 // canWake() looks at the phone's network interfaces: asked at most every 5 s, since a PC that sleeps all night keeps
 // this panel offline (and calling it on every failed poll) for hours
-function wakeAvailable() {
+export function wakeAvailable() {
   if (Date.now() - canWakeAt > 5000) { canWakeAt = Date.now(); canWakeNow = !!bridge?.canWake?.(); }
   return canWakeNow;
 }

@@ -179,3 +179,13 @@ html[data-theme="neumorphism"] .dev-servers .dev-card,html[data-theme="neumorphi
   .listen-body>.w-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .listen-volume>.ico{display:none}
 }
+
+/* Compact home power controls: keep the wake action reachable even while the computer is asleep. */
+.control-deck.deck-power-compact { padding: 6px; gap: 0; justify-content: center; }
+.deck-power-compact .deck-power-grid { display: grid; grid-auto-flow: row; grid-auto-rows: minmax(30px, 1fr); flex: 1; align-content: stretch; gap: 4px; overflow: hidden; }
+.deck-power-compact .deck-power-item { position: relative; min-height: 0; }
+.deck-power-compact .deck-hold { flex: 1; min-height: 26px; padding: 3px; font-size: 20px; line-height: 1; }
+.deck-power-compact .deck-hold svg { width: 20px; height: 20px; }
+.deck-power-compact .deck-power-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.deck-power-compact.deck-offline { opacity: 1; }
+.deck-power-compact.deck-offline::after { display: none; }

@@ -813,6 +813,9 @@ body[data-theme="white"] .ck-bar i, body[data-theme="white"] .ck-col i.on { back
 .m-app { display: flex; align-items: center; gap: 5px; font-size: clamp(9px, 4.5cqh, 13px); letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--ambient)); font-weight: 600; }
 .m-head-actions { position: absolute; top: clamp(6px, 3cqh, 12px); right: clamp(8px, 2.5cqw, 14px); z-index: 2; display: inline-flex; align-items: center; gap: 6px; }
 [dir="rtl"] .m-head-actions { right: auto; left: clamp(8px, 2.5cqw, 14px); }
+.m-launch-picker { max-width: 105px; min-width: 0; height: 28px; padding: 2px 4px; border: 1px solid rgba(var(--ambient), .35); border-radius: 8px; background: var(--card, #18212c); color: var(--text); font: inherit; font-size: 11px; }
+.m-launch-picker[hidden] { display: none; }
+.m-launch-picker:disabled { opacity: .6; }
 .m-phone-players { display: inline-flex; align-items: center; gap: 4px; padding: 2px 3px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(var(--ambient), .28); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .m-phone-players[hidden] { display: none; }
 .m-phone-players.reordering { touch-action: none; border-color: rgba(var(--ambient), .7); background: rgba(255,255,255,.12); }

@@ -10,6 +10,7 @@ internal static class MediaAppName
     internal static string Friendly(string id)
     {
         var l = id.ToLowerInvariant();
+        if (l.Contains("yandex.music")) return "Yandex Music";
         if (l.Contains("applemusic")) return "Apple Music"; // AppleInc.AppleMusicWin_…!App, otherwise reported as "AppleInc"
         if (l.Contains("amazonmobilellc.amazonmusic") || l is "amazon music" or "amazon music.exe") return "Amazon Music"; // AMAZONMOBILELLC.AMAZONMUSIC (#2763); its process has the space
         if (l.Contains("spotify")) return "Spotify";
@@ -22,6 +23,16 @@ internal static class MediaAppName
         // only where a word starts: a browser's id ends in a random hash that can hold the letters ("Vivaldi.Q7K2VLCAE…")
         if (System.Text.RegularExpressions.Regex.IsMatch(l, "(?<![a-z0-9])vlc")) return "VLC";
         return Plain(id);
+    }
+
+    // Only the app ID of a configured Windows Store shortcut, never a command or a data value from the phone.
+    internal static string? LauncherTarget(Shortcut shortcut)
+    {
+        const string prefix = @"shell:AppsFolder\";
+        if (shortcut.Toggle || shortcut.Folder is not null || shortcut.Cycle is not null ||
+            !string.IsNullOrEmpty(shortcut.Args) || string.IsNullOrEmpty(shortcut.Cmd) || !shortcut.Cmd.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return null;
+        var id = shortcut.Cmd[prefix.Length..];
+        return System.Text.RegularExpressions.Regex.IsMatch(id, @"\A[A-Za-z0-9._-]+![A-Za-z0-9._-]+\z") ? id : null;
     }
 
     /// <summary>The name an app without a friendly one goes by, from its ID. The app choice also knows a player by this, so a

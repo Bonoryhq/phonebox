@@ -189,7 +189,7 @@
   },
   "updates": {
     "auto": true,
-    "repo": "ersinkoc/phonebox"
+    "repo": "Bonoryhq/phonebox"
   },
   "claude": {
     "phoneApprovals": true,
@@ -346,12 +346,32 @@
           }
         },
         {
+          "id": "home-power",
+          "type": "power-controls",
+          "x": 4,
+          "y": 0,
+          "w": 2,
+          "h": 3,
+          "options": {
+            "compact": true,
+            "showSleep": true,
+            "showRestart": false,
+            "showShutdown": true
+          }
+        },
+        {
           "id": "media",
           "type": "media",
           "x": 6,
           "y": 0,
           "w": 6,
-          "h": 3
+          "h": 3,
+          "options": {
+            "source": "pc",
+            "launchIds": [
+              "yamusic"
+            ]
+          }
         },
         {
           "id": "meters",
@@ -413,14 +433,12 @@
           "w": 8,
           "h": 1,
           "options": {
-            "columns": 6,
+            "columns": 4,
             "ids": [
               "vdd-toggle",
               "disp-internal",
               "disp-external",
-              "sleep",
-              "restart",
-              "shutdown"
+              "restart"
             ]
           }
         }
@@ -440,7 +458,7 @@
             "control": true,
             "sensitivity": 1.2,
             "acceleration": true,
-            "scrollSpeed": 1.0,
+            "scrollSpeed": 1,
             "inertialScroll": true,
             "scrollBar": "right",
             "haptics": "light"

@@ -1,4 +1,4 @@
-import { API, roomLux, torchOn, PREVIEW, PANEL_HEADERS, api, applyState, bridge, buzz, curPage, D, dimmed, eInk, emojiIcon, evSeq, fmtTime, h, en, haptic, icon, idle, invalidatePhoneAudio, online, phoneAudio, phoneVolume, loadPanelPicture, nightOn, pages, toast, store, scrollBehavior, t, tp, tpv, clockNow } from '../main.js';
+import { API, roomLux, torchOn, PREVIEW, PANEL_HEADERS, api, applyState, bridge, buzz, curPage, D, dimmed, eInk, emojiIcon, evSeq, fmtTime, h, en, haptic, icon, idle, invalidatePhoneAudio, online, phoneAudio, phoneVolume, loadPanelPicture, nightOn, pages, toast, store, scrollBehavior, t, tp, tpv, clockNow, wakeComputer, wakeAvailable } from '../main.js';
 import { W } from '../registry.js';
 import { wholeTitle } from './helpers.js';
 import { roomFollower, roomLevel } from './room-light.js';
@@ -530,9 +530,14 @@ function heldButton(box, label, action) {
   return press;
 }
 function hold(box, options, power = null) {
-  const b = h('button', 'deck-hold', holdLabel(power)); b.type = 'button';
+  const compact = !!power && options.compact === true;
+  const glyph = { sleep: '☾', shutdown: '⏻', restart: '↻', hibernate: '◷' };
+  const b = h('button', 'deck-hold', compact ? glyph[power] : holdLabel(power)); b.type = 'button';
+  if (compact) { b.setAttribute('aria-label', holdLabel(power)); b.title = holdLabel(power) + ' · ' + tp('Hold for 2 seconds'); }
   b.disabled = true;
-  const status = h('div', 'deck-caption', power ? tp('Hold for 2 seconds') : tp('Release to restore the microphone')); box.append(b, status);
+  const status = h('div', 'deck-caption', power ? tp('Hold for 2 seconds') : tp('Release to restore the microphone'));
+  if (compact) { status.classList.add('deck-power-note'); status.setAttribute('role', 'status'); }
+  box.append(b, status);
   let held = false, lease = null, timer = 0, renewal = 0, device = null, turn = 0;
   const giveBack = async old => {
     if (old && !power) try { await deckCommand('ptt', { op: 'end', lease: old }); } catch (_) { /* the server lease expires independently */ }
@@ -560,6 +565,7 @@ function hold(box, options, power = null) {
     render(data) {
       device = options.device || data.audio?.devices?.find(d => d.direction === 'input' && d.default)?.id;
       b.disabled = power ? !data.allowPower : !device;
+      if (b.disabled) press.release();
       if (b.disabled) status.textContent = power ? tp('Enable power controls in desktop settings')
         : audioUnavailable(data) ? data.audio.error || tp('Audio is unavailable on this computer')
         : onlyOnWindows(data) ? tp('Microphone control is only on Windows for now') : tp('No microphone is available');
@@ -1488,11 +1494,14 @@ function followRoom(monitors, o, owner) {
 
 export function registerDeckWidget(type, title, mode = type) {
   W[type] = {
-    needs: ['tick'],
+    needs: mode === 'power' ? ['tick', 'state'] : ['tick'],
     create(box, { o, page, w, at }) {
       box.classList.add('control-deck');
       const heading = h('div', 'w-title', o.title || en(title));
-      heading.hidden = mode === 'remote' && o.hideTitle === true;
+      const compactPower = mode === 'power' && o.compact === true;
+      heading.hidden = (mode === 'remote' && o.hideTitle === true) || compactPower;
+      if (compactPower) box.classList.add('deck-power-compact');
+      let refreshWake = null;
       box.append(heading);
       const meterView = METER_TYPES.has(type) ? { box, page } : null;
       if (meterView) meterViews.add(meterView);
@@ -1530,6 +1539,14 @@ export function registerDeckWidget(type, title, mode = type) {
       else if (mode === 'system') box.append(button(tp('Lock'), () => deckCommand('lock')), button(tp('Display off'), () => deckCommand('monitor-off')));
       else if (mode === 'power') {
         const group = h('div', 'deck-power-grid'); box.append(group);
+        if (compactPower) {
+          const wake = h('button', 'deck-hold deck-wake', icon('zap')); wake.type = 'button';
+          wake.setAttribute('aria-label', t('panel.wake')); wake.title = t('panel.wake');
+          wake.addEventListener('click', () => wakeComputer());
+          group.append(h('div', 'deck-power-item', wake));
+          refreshWake = () => { wake.disabled = online !== false || !wakeAvailable() || PREVIEW; };
+          refreshWake();
+        }
         // each button can be hidden in the widget's options (#1308); saved widgets default sleep/restart/shutdown to shown and hibernate to hidden
         const shown = ['sleep', 'restart', 'shutdown', 'hibernate'].filter(action =>
           action === 'hibernate' ? o.showHibernate === true : o['show' + action[0].toUpperCase() + action.slice(1)] !== false);
@@ -1570,10 +1587,15 @@ export function registerDeckWidget(type, title, mode = type) {
       else render = actionsView(box, o, type);
       return {
         async update() {
+          refreshWake?.();
+          if (compactPower && online === false) {
+            component?.render({ allowPower: false });
+            return;
+          }
           if (loading || !alive || (!render && !component)) return;
           loading = true;
           const stamp = epoch;
-          try { const data = await deckState(false, !!meterView && meterShown(meterView)); /* a neighbour or dimmed page asks for no levels */ if (alive && (!muteOnly || stamp === epoch)) { render?.(data, stamp === epoch); component?.render(data); box.classList.remove('deck-offline'); if (meterView) kickLevels(); } }
+          try { const data = await deckState(false, !!meterView && meterShown(meterView)); /* a neighbour or dimmed page asks for no levels */ if (alive && (!muteOnly || stamp === epoch)) { render?.(data, stamp === epoch); component?.render(compactPower && online === false ? { allowPower: false } : data); box.classList.remove('deck-offline'); if (meterView) kickLevels(); } }
           catch (_) { if (alive && (!muteOnly || stamp === epoch)) { if (muteOnly) render({}); else box.classList.add('deck-offline'); } }
           finally { loading = false; }
         },
