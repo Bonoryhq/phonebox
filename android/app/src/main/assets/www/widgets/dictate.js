@@ -26,8 +26,8 @@ const MODS = [['ctrl', 'Ctrl'], ['alt', 'Alt'], ['shift', 'Shift']];
 
 W.dictate = {
   needs: ['tick'],
-  create(box, { o, page, w }) {
-    box.classList.add('dc');
+  create(box, { o, page, w, compact = false }) {
+    if (!compact) box.classList.add('dc');
     const wq = 'widget=' + encodeURIComponent(`${page.id}/${w.id}`);
     const mic = h('button', 'dc-mic', icon('mic'));
     mic.setAttribute('aria-label', t('w.dictate.tap'));
@@ -42,13 +42,16 @@ W.dictate = {
     const post = (query) => (queue = queue.then(() => request(query)));
 
     if (keyboard) {
-      box.classList.add('keys');
+      if (!compact) box.classList.add('keys');
       // The system keyboard edits a live field; Enter sends the corresponding key, not the buffered text.
       const form = h('form', 'dt-form');
       const field = h('input', 'dt-field');
       field.type = 'text';
       field.maxLength = MAX_CHARS;
       field.autocomplete = 'off';
+      field.autocapitalize = 'off';
+      field.setAttribute('autocorrect', 'off');
+      field.spellcheck = false;
       field.enterKeyHint = 'enter';
       field.placeholder = t('w.dictate.field');
       field.setAttribute('aria-label', t('w.dictate.field'));
@@ -133,7 +136,24 @@ W.dictate = {
       const row = h('div', 'dt-keys', mods.map(([, b]) => b), keys);
       row.setAttribute('role', 'group');
       row.setAttribute('aria-label', t('w.dictate.keys'));
-      box.append(form, said, note, row);
+      if (compact) {
+        const toggle = h('button', 'pad-action', icon('keyboard'));
+        toggle.type = 'button';
+        toggle.setAttribute('aria-label', t('w.dictate.field'));
+        toggle.setAttribute('aria-pressed', 'false');
+        toggle.onpointerdown = e => e.preventDefault();
+        toggle.onclick = () => {
+          haptic();
+          if (document.activeElement === field) field.blur();
+          else field.focus({ preventScroll: true });
+        };
+        field.onfocus = () => toggle.setAttribute('aria-pressed', 'true');
+        field.onblur = () => { toggle.setAttribute('aria-pressed', 'false'); resetInput(); };
+        field.tabIndex = -1;
+        form.replaceChildren(field);
+        form.className = 'pad-ime';
+        box.append(toggle, form);
+      } else box.append(form, said, note, row);
     } else box.append(mic, said, note);
     const visible = () => !document.body.classList.contains('night') && pages[curPage] === page && !box.closest('.stack-item:not(.active)');
     let watch = 0;
@@ -156,7 +176,7 @@ W.dictate = {
       // whole (Dictation.MaxChars, its 16 KB request line) isn't sent at all
       const query = encodeURIComponent(text);
       if (text.length > MAX_CHARS || query.length > 12_000) { say('w.dictate.tooLong'); return false; }
-      const ok = await post(`text=${query}`);
+      const ok = await post(`text=${query}${keyboard ? '&live=false' : ''}`);
       if (ok && alive) say('w.dictate.sent');
       return ok;
     }
@@ -166,8 +186,14 @@ W.dictate = {
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), 30_000);
       try {
-        const r = await fetch(`${API}/dictate?${wq}&${query}`, { method: 'POST', cache: 'no-store', signal: ctl.signal,
+        // Use the configured screen keyboard for raw input on agents that treat dictation as speech.
+        const target = compact && o.keyboardWidget && page.id === 'trackpad'
+          && pages.some(p => p.widgets?.some(item => item.type === 'camera' && p.id + '/' + item.id === o.keyboardWidget))
+          ? 'widget=' + encodeURIComponent(o.keyboardWidget) : wq;
+        const dispatch = route => fetch(`${API}/dictate?${route}&${query}`, { method: 'POST', cache: 'no-store', signal: ctl.signal,
           headers: PANEL_HEADERS });
+        let r = await dispatch(target);
+        if (target !== wq && r.status === 403) r = await dispatch(wq);
         if (!r.ok) {
           let error = 'HTTP ' + r.status;
           try { error = (await r.json()).error || error; } catch (_) {}
