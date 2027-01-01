@@ -176,7 +176,7 @@ W.dictate = {
       // whole (Dictation.MaxChars, its 16 KB request line) isn't sent at all
       const query = encodeURIComponent(text);
       if (text.length > MAX_CHARS || query.length > 12_000) { say('w.dictate.tooLong'); return false; }
-      const ok = await post(`text=${query}${keyboard ? '&live=false' : ''}`);
+      const ok = await post(`text=${query}${keyboard && page.id === 'trackpad' && w.id === 'keyboard-input' ? '&live=false' : ''}`);
       if (ok && alive) say('w.dictate.sent');
       return ok;
     }
