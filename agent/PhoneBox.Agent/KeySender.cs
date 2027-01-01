@@ -370,15 +370,22 @@ public static class KeySender
             SetCursorPos(x, y);
         });
     }
-    /// <summary>The Trackpad widget's multi-finger gestures act on macOS and Linux; on Windows they are ignored.</summary>
+    /// <summary>Map recognized trackpad gestures to fixed Windows shortcuts.</summary>
     public static bool MouseGesture(string type, Action<Exception>? onFailure = null)
     {
         if (TestMouseSink is not null) { TestMouseSink(new MouseCall(type, 0, 0, 0)); return true; }
-        return false;
+        return type switch
+        {
+            "swipe3up" or "swipe4up" => SendCombo(["win", "tab"]),
+            "swipe3down" or "swipe4down" or "spread" => SendCombo(["win", "d"]),
+            "swipe3left" or "swipe4left" => SendCombo(["win", "ctrl", "right"]),
+            "swipe3right" or "swipe4right" => SendCombo(["win", "ctrl", "left"]),
+            "pinch" => SendCombo(["win"]),
+            _ => false
+        };
     }
 
-    /// <summary>Whether a gesture does something here, so the phone vibrates for one: never on Windows.</summary>
-    public static bool GesturesWork => false;
+    public static bool GesturesWork => true;
 
     /// <summary>Whether two-finger scrolling goes through a touchpad, so the phone leaves coasting to the desktop: not on Windows.</summary>
     public static bool TouchpadScrollWorks => false;
