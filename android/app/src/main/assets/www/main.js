@@ -3696,6 +3696,19 @@ export const isPortrait = () => window.innerHeight > window.innerWidth * 1.05;
 const gridOptions = () => ({ tabletRows: cfg.display?.tabletRows === true });
 
 function pageLayout(page, viewport, designed) {
+  const layout = basePageLayout(page, viewport, designed);
+  if (page.id !== 'trackpad') return layout;
+  const pad = page.widgets.find(w => w.id === 'trackpad-main' && w.type === 'trackpad' && w.options?.control);
+  const keyboard = page.widgets.find(w => w.id === 'keyboard-input' && w.type === 'dictate' && w.options?.keys && w.options?.control);
+  if (!pad || !keyboard) return layout;
+  const a = layout.at(pad), b = layout.at(keyboard);
+  if (!a || !b || a.x !== b.x || a.w !== b.w || a.y + a.h !== b.y) return layout;
+  // Keep the agent's widget permissions and the saved grid intact.
+  return { ...layout, at: w => w === keyboard ? null : w === pad
+    ? { ...a, h: a.h + b.h, keyboard } : layout.at(w) };
+}
+
+function basePageLayout(page, viewport, designed) {
   if (!viewport.portrait) return {
     cols: designed.cols, rows: designed.rows,
     at: (w) => landscapePlace(w) && placeWidget(w, designed.cols, designed.rows),

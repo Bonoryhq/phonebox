@@ -1511,7 +1511,7 @@ app.MapPost("/api/dictate", async (string? widget, string? text, string? key, st
 {
     var device = req.Headers["X-PhoneBox-Device"].ToString();
     var (status, error) = key is null
-        ? await dictation.TypeAsync(device, widget, text, ct, RouteOf(req), live == true)
+        ? await dictation.TypeAsync(device, widget, text, ct, RouteOf(req), live ?? (widget == "trackpad/keyboard-input"))
         : await dictation.PressAsync(device, widget, key, mods, ct, RouteOf(req));
     return error is null ? Results.Ok(new { ok = true }) : Results.Json(new { error }, statusCode: status);
 });

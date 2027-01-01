@@ -189,3 +189,12 @@ html[data-theme="neumorphism"] .dev-servers .dev-card,html[data-theme="neumorphi
 .deck-power-compact .deck-power-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
 .deck-power-compact.deck-offline { opacity: 1; }
 .deck-power-compact.deck-offline::after { display: none; }
+
+.pad-header,.pad-tools,.pad-action{display:flex;align-items:center}
+.pad-header{justify-content:space-between;gap:8px;flex:none}
+.pad-header>.w-title{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pad-tools{position:relative;gap:6px;flex:none}
+.pad-action{width:44px;height:44px;justify-content:center;border-radius:14px;background:#8882;border:1px solid #8883;color:inherit;padding:0;touch-action:manipulation}
+.pad-action svg{width:22px;height:22px}
+.pad-action[aria-pressed=true],.pad-action:active{color:var(--accent,#79baff);background:#749eff26}
+.pad-tools .pad-ime,.pad-tools .pad-ime input{position:absolute;width:1px;height:1px;left:0;bottom:0;opacity:0;pointer-events:none;overflow:hidden;margin:0;padding:0;border:0;min-width:0;font-size:16px}

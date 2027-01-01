@@ -1,4 +1,4 @@
-import { API, roomLux, torchOn, PREVIEW, PANEL_HEADERS, api, applyState, bridge, buzz, curPage, D, dimmed, eInk, emojiIcon, evSeq, fmtTime, h, en, haptic, icon, idle, invalidatePhoneAudio, online, phoneAudio, phoneVolume, loadPanelPicture, nightOn, pages, toast, store, scrollBehavior, t, tp, tpv, clockNow, wakeComputer, wakeAvailable } from '../main.js';
+import { runShortcut, API, roomLux, torchOn, PREVIEW, PANEL_HEADERS, api, applyState, bridge, buzz, curPage, D, dimmed, eInk, emojiIcon, evSeq, fmtTime, h, en, haptic, icon, idle, invalidatePhoneAudio, online, phoneAudio, phoneVolume, loadPanelPicture, nightOn, pages, toast, store, scrollBehavior, t, tp, tpv, clockNow, wakeComputer, wakeAvailable } from '../main.js';
 import { W } from '../registry.js';
 import { wholeTitle } from './helpers.js';
 import { roomFollower, roomLevel } from './room-light.js';
@@ -1939,17 +1939,18 @@ W['meeting-timer'] = {needs:['tick'],create(box,{o}){
 
 W.trackpad = {
   needs: [],
-  create(box, { o }) {
+  create(box, { o, at, page }) {
+    const keyboard = at?.keyboard;
     box.classList.add('control-deck');
     const controlEnabled = Boolean(o.control);
     const sensitivity = Number(o.sensitivity) || 1.0;
     const acceleration = o.acceleration !== false;
     const scrollSpeed = Number(o.scrollSpeed) || 1.0;
-    const natural = Boolean(o.naturalScroll);
+    const natural = keyboard ? o.naturalScroll !== false : Boolean(o.naturalScroll);
     const inertialScroll = o.inertialScroll !== false;
     const doubleTapDrag = Boolean(o.doubleTapDrag);
     const holdDuration = Math.max(100, Number(o.holdDuration) || 350);
-    const scrollBar = o.scrollBar || 'right';
+    const scrollBar = keyboard ? 'none' : o.scrollBar || 'right';
     const scrollBarWidth = Math.max(16, Number(o.scrollBarWidth) || 36);
     // A different feel for each thing the pad does: a tick for a click, two for a right click, a firmer press when a
     // drag starts, a longer one when a gesture fires, and a light tick for every notch of a scroll. "Haptic feedback"
@@ -1997,7 +1998,19 @@ W.trackpad = {
     pad.setAttribute('role', 'region');
     pad.setAttribute('aria-label', o.title || tp('Trackpad'));
     if (scrollBarEl) pad.append(scrollBarEl);
-    box.append(h('div', 'w-title', o.title || en('Trackpad')), pad);
+    const title = h('div', 'w-title', o.title || en('Trackpad'));
+    let typing;
+    if (keyboard) {
+      const tools = h('div', 'pad-tools');
+      typing = W.dictate.create(tools, { page, w: keyboard, o: keyboard.options, compact: true });
+      const game = h('button', 'pad-action', icon('gamepad-2'));
+      game.type = 'button';
+      game.setAttribute('aria-label', tp('Joystick'));
+      game.onclick = () => runShortcut(game, 'joystick');
+      if (pages.some(p => p.widgets?.some(w => w.type === 'camera'))) tools.append(game);
+      surface.replaceChildren();
+      box.append(h('div', 'pad-header', title, tools), pad);
+    } else box.append(title, pad);
 
     if (!controlEnabled) {
       pad.classList.add('is-disabled');
@@ -2011,6 +2024,7 @@ W.trackpad = {
     // Windows Precision Touchpad ballistics curve: 3.5x base gain with controlled +1.6x dynamic flick boost
     function getGain(v) {
       const vp = v * v;
+      if (keyboard) return 0.85 + 3.65 * vp / (0.65 + vp);
       return 3.5 + (1.6 * vp) / (2.0 + vp);
     }
 
@@ -2043,9 +2057,9 @@ W.trackpad = {
     let scrollSamples = [], inertiaRaf = 0, inertiaVx = 0, inertiaVy = 0, inertiaLastTime = 0;
     const SCROLL_VEL_WINDOW_MS = 90;
     const SCROLL_INERTIA_TAU_MS = 230;
-    const SCROLL_INERTIA_MIN_START = 1.2 * scrollSpeed;
+    const SCROLL_INERTIA_MIN_START = (keyboard ? 0.6 : 1.2) * scrollSpeed;
     const SCROLL_INERTIA_MIN_STOP = 0.12;
-    const SCROLL_INERTIA_MAX_V = 45;
+    const SCROLL_INERTIA_MAX_V = keyboard ? 12 : 45;
     const SCROLL_INERTIA_MAX_GAP_MS = 200;
     function cancelInertia() {
       if (inertiaRaf) { cancelAnimationFrame(inertiaRaf); inertiaRaf = 0; }
@@ -2381,7 +2395,7 @@ W.trackpad = {
           initMoveDx = 0; initMoveDy = 0;
           queueMove(totalDx, totalDy);
         }
-      } else if (activePointers.size === 2) {
+      } else if (activePointers.size === 2 && maxActivePointers === 2) {
         if (isDragging) {
           isDragging = false;
           send({ type: 'mouseup' });
@@ -2391,7 +2405,7 @@ W.trackpad = {
         const factorY = natural && !byFingers ? 1 : -1;
         const factorX = natural && !byFingers ? -1 : 1;
         // Two pointers concurrently fire pointermove; scale by 5 so total 2-finger sensitivity matches 1-finger scrollbar
-        const scale = scrollSpeed * 5;
+        const scale = scrollSpeed * (keyboard && !byFingers ? 1.65 : 5);
         const dxDelta = rawDx * scale * factorX;
         const dyDelta = rawDy * scale * factorY;
 
@@ -2515,6 +2529,7 @@ W.trackpad = {
     return {
       update() {},
       destroy() {
+        typing?.destroy();
         destroyed = true;
         moveScheduled = false;
         scrollScheduled = false;

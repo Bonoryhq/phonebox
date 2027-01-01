@@ -182,3 +182,37 @@ test('the text field works in a browser, without the speech recognizer', async (
   await page.locator('.dt-send').click();
   await expect(page.locator('.dc-note')).toHaveText('Typed on the computer');
 });
+
+test('Bonory trackpad expands and sends only typed spaces', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 720 });
+  await page.goto('/panel/');
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, shortcuts: [],
+      pages: [{ id: 'trackpad', title: 'Trackpad', enabled: true, widgets: [
+        { id: 'trackpad-main', type: 'trackpad', x: 0, y: 0, w: 8, h: 4, options: { control: true } },
+        { id: 'keyboard-input', type: 'dictate', x: 0, y: 4, w: 8, h: 2, options: { control: true, keys: true } }
+      ] }] }));
+  });
+  await page.reload();
+  await expect(page.locator('.deck-trackpad')).toBeVisible();
+  await expect(page.locator('.w-dictate')).toHaveCount(0);
+  await page.evaluate(() => {
+    const orig = window.fetch;
+    window.sent = [];
+    window.fetch = (url, opts) => {
+      if (!String(url).includes('/dictate?')) return orig(url, opts);
+      const q = new URL(url, location.href).searchParams;
+      window.sent.push([q.get('text'), q.get('live'), q.get('key')]);
+      return Promise.resolve(new Response('{}'));
+    };
+  });
+  await page.locator('.pad-action').first().click();
+  await expect(page.locator('.pad-ime input')).toBeFocused();
+  for (const ch of 'аб в') await page.keyboard.insertText(ch);
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => window.sent)).toEqual([
+    ...Array.from('аб в', ch => [ch, 'true', null]), [null, null, 'backspace'], [null, null, 'enter']
+  ]);
+});

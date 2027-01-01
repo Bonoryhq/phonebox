@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.13 — 2027-01-01
+
+- Bonory: live keystroke typing and backspace sync in the keyboard/dictation widget, larger responsive trackpad surface, and Windows precision gestures.
+
 ## 0.13.12 — 2026-12-31
 
 - Bonory: launch configured Windows media apps from Now playing and select their own media session; the Legion preset includes Yandex Music.
